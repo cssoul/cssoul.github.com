@@ -1,20 +1,21 @@
 cssoul.github.io
 =================
 
-个人博客站点，托管在 GitHub Pages：<https://cssoul.github.io/>
+AI 分享站点，聚焦 **AI 产品 · 独立开发 · Vibe Coding** 相关的知识、工具与实践记录，托管在 GitHub Pages：<https://cssoul.github.io/>
 
-名称 **達也**（GitHub 账号 cssoul），个人标签：**AI 产品 · 独立开发 · Vibe Coding**，个性签名：間欠的なディザリング 🤪。
+主理人 **達也**（GitHub 账号 cssoul），个性签名：間欠的なディザリング 🤪。
 
 ## 站点内容
 
 - 首屏：视差背景 + Three.js 悬浮几何体与星空
-- 关于我：自我介绍与造物清单
-- 造物笔记：四个项目的文章
+- 关于我：做过的项目与正在探索的方向
+- 实践笔记：四个开源项目的设计与实现
   - [green-energy-power-station](https://github.com/cssoul/green-energy-power-station) 绿能光伏电站 · 三维数字孪生
   - [magic-games](https://github.com/cssoul/magic-games) 飞天扫帚 · 魔法山谷
   - [3d-building-mini-game](https://github.com/cssoul/3d-building-mini-game) 四季小镇 · 云溪
   - [3d-flight-chess-game](https://github.com/cssoul/3d-flight-chess-game) SKYLINE RALLY · 云顶都会 3D 飞行棋
 - 数据看板：ECharts 图表与项目数字
+- 小游戏：[一灯一念](https://cssoul.github.io/games/one-light-one-wish)
 - 联系：GitHub 主页 <https://github.com/cssoul>
 
 ## 技术栈
@@ -25,13 +26,13 @@ Vue 3 · TypeScript · Vite · Vue Router（hash 模式）· Three.js · ECharts
 
 ```
 .
-├── index.html          构建产物：站点入口（由博客源码生成）
+├── index.html          构建产物：站点入口（由站点源码生成）
 ├── assets/             构建产物：打包后的 JS / CSS
 ├── img/                构建产物：头像等静态资源
 ├── CNAME               GitHub Pages 自定义域名配置（保留）
 ├── games/              原有内容
 ├── static/             原有内容
-└── vibecoding/blog/    博客源码
+└── vibecoding/blog/    站点源码
     ├── public/img/     静态资源（构建时复制到仓库根目录）
     ├── src/
     │   ├── Components/ 页面组件
