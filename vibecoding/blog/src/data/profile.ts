@@ -1,15 +1,19 @@
 /**
- * 站点基础信息：网名、定位、社交链接与头像
+ * 站点基础信息：名称、个人标签、个性签名、社交链接与头像
  */
 export interface Profile {
-    /** 网名 */
+    /** 显示名称 */
     name: string;
-    /** 关注方向 */
+    /** GitHub 账号名 */
+    handle: string;
+    /** 个人标签 */
     focusing: string[];
-    /** 一句话介绍 */
-    tagline: string;
-    /** 头像地址（public 目录下的静态资源） */
+    /** 个性签名，可多行 */
+    signature: string[];
+    /** 头像地址（头部特写，public 目录下的静态资源） */
     avatar: string;
+    /** 头部 logo（SVG） */
+    logo: string;
     /** GitHub 主页 */
     github: string;
     /** 站点地址 */
@@ -17,10 +21,12 @@ export interface Profile {
 }
 
 export const profile: Profile = {
-    name: 'cssoul',
-    focusing: ['AI 产品', '独立开发', '前端'],
-    tagline: '把想法做成可以玩、可以看、可以用的东西。',
-    avatar: '/img/avatar.png',
+    name: '達也',
+    handle: 'cssoul',
+    focusing: ['AI 产品', '独立开发', 'Vibe Coding'],
+    signature: ['把想法做成可以玩、可以看、可以用的东西。'],
+    avatar: '/img/avatar-head.png',
+    logo: '/img/logo.svg',
     github: 'https://github.com/cssoul',
     site: 'https://cssoul.github.io/'
 };
@@ -39,13 +45,13 @@ export interface AboutContent {
 
 export const about: AboutContent = {
     paragraphs: [
-        '我是 cssoul，一名把「AI 产品」「独立开发」「前端」三个词串在一起的人。',
+        '我是達也，一名把「AI 产品」「独立开发」「Vibe Coding」三个词串在一起的人。',
         '白天写产品与界面，晚上把点子做成能跑起来的小东西：三维数字孪生、WebGL 小游戏、' +
             '一堆全部由代码生成、没有任何外部素材的实验品。',
         '这个博客用来记录造物过程：为什么这么做、踩了什么坑、最后长成了什么样。'
     ],
     doing: [
-        '用 Three.js 把真实世界的系统（电站、小镇、球场）搬进浏览器',
+        '用 Three.js、WebGL 把真实世界的系统搬进浏览器',
         '用 Vue 3 + TypeScript 搭一套能长期维护的前端工程',
         '用 AI 协作把一个人的产能拉到一个小团队的水平'
     ],
@@ -63,8 +69,10 @@ export const about: AboutContent = {
 export interface NavItem {
     /** 导航文案 */
     label: string;
-    /** 锚点或路由地址 */
+    /** 锚点、路由地址或外部链接 */
     href: string;
+    /** 是否为外部链接（新标签打开，不参与区块高亮） */
+    external?: boolean;
 }
 
 export const navItems: NavItem[] = [
@@ -72,7 +80,8 @@ export const navItems: NavItem[] = [
     { label: '关于我', href: '#about' },
     { label: '文章', href: '#posts' },
     { label: '数据', href: '#insight' },
-    { label: '联系', href: '#contact' }
+    { label: '联系', href: '#contact' },
+    { label: '🏮 一念', href: 'https://cssoul.github.io/games/one-light-one-wish', external: true }
 ];
 
 /**

@@ -3,7 +3,7 @@ cssoul.github.io
 
 个人博客站点，托管在 GitHub Pages：<https://cssoul.github.io/>
 
-网名 **cssoul**，Focusing：**AI 产品 | 独立开发 | 前端**。
+名称 **達也**（GitHub 账号 cssoul），个人标签：**AI 产品 · 独立开发 · Vibe Coding**，个性签名：間欠的なディザリング 🤪。
 
 ## 站点内容
 

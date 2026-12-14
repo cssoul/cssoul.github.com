@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { profile } from '@/data/profile';
+import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
  * 页脚：版权与社交链接
@@ -11,10 +12,11 @@ const currentYear = new Date().getFullYear();
     <footer class="footer">
         <div class="container footer-inner">
             <p class="footer-copy">
-                © {{ currentYear }} {{ profile.name }} · {{ profile.focusing.join(' | ') }}
+                © {{ currentYear }} {{ profile.name }} · {{ profile.focusing.join(' · ') }}
             </p>
             <a class="footer-link" :href="profile.github" target="_blank" rel="noopener">
-                GitHub
+                <GitHubIcon :size="16" />
+                <span>GitHub</span>
             </a>
         </div>
     </footer>
@@ -41,6 +43,9 @@ const currentYear = new Date().getFullYear();
 }
 
 .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--color-text-soft);
     font-size: 14px;
     transition: color 0.25s var(--ease-out);

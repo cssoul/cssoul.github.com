@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { navItems, profile, type NavItem } from '@/data/profile';
+import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
  * 导航栏：Sticky 吸顶，滚动后加深背景并显示阅读进度条
@@ -40,6 +41,11 @@ function handleScroll(): void {
     let current = 'home';
 
     for (const item of navItems) {
+        // 外链不对应页面区块，跳过高亮判断
+        if (item.external) {
+            continue;
+        }
+
         const id = item.href.replace('#', '');
         const el = document.getElementById(id);
 
@@ -113,24 +119,35 @@ watch(
     <header class="nav" :class="{ 'is-scrolled': isScrolled }">
         <div class="nav-inner container">
             <button class="nav-brand" type="button" @click="goHome">
-                <img class="nav-avatar" :src="profile.avatar" :alt="profile.name" />
-                <span class="nav-name">{{ profile.name }}</span>
+                <img class="nav-logo" :src="profile.logo" :alt="profile.name" />
             </button>
 
             <nav class="nav-links" :class="{ 'is-open': isMenuOpen }">
-                <button
-                    v-for="item in navItems"
-                    :key="item.href"
-                    class="nav-link"
-                    :class="{ 'is-active': isHome && activeId === item.href.replace('#', '') }"
-                    type="button"
-                    @click="goToSection(item)"
-                >
-                    {{ item.label }}
-                </button>
+                <template v-for="item in navItems" :key="item.href">
+                    <a
+                        v-if="item.external"
+                        class="nav-link"
+                        :href="item.href"
+                        target="_blank"
+                        rel="noopener"
+                        @click="isMenuOpen = false"
+                    >
+                        {{ item.label }}
+                    </a>
+                    <button
+                        v-else
+                        class="nav-link"
+                        :class="{ 'is-active': isHome && activeId === item.href.replace('#', '') }"
+                        type="button"
+                        @click="goToSection(item)"
+                    >
+                        {{ item.label }}
+                    </button>
+                </template>
 
                 <a class="nav-github" :href="profile.github" target="_blank" rel="noopener">
-                    GitHub
+                    <GitHubIcon :size="16" />
+                    <span>GitHub</span>
                 </a>
             </nav>
 
@@ -192,19 +209,10 @@ watch(
     background: none;
 }
 
-.nav-avatar {
-    width: 36px;
-    height: 36px;
-    border: 1px solid rgba(255, 180, 84, 0.5);
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: 50% 18%;
-}
-
-.nav-name {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+.nav-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
 }
 
 .nav-links {
@@ -237,6 +245,9 @@ watch(
 }
 
 .nav-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin-left: 8px;
     padding: 7px 16px;
     border: 1px solid var(--color-border);

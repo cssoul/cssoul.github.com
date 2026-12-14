@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="達也">
+    <title>達也</title>
+    <defs>
+        <!-- 顶层纸张：暖色渐变，呼应头像的影棚顶光 -->
+        <linearGradient id="paperTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff1d6" />
+            <stop offset="55%" stop-color="#ffd79a" />
+            <stop offset="100%" stop-color="#ffb454" />
+        </linearGradient>
+        <linearGradient id="paperMid" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffd79a" />
+            <stop offset="100%" stop-color="#ff8a50" />
+        </linearGradient>
+        <!-- 叠纸投影 -->
+        <filter id="paperShadow" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.3" />
+        </filter>
+    </defs>
+
+    <g filter="url(#paperShadow)">
+        <!-- 最底层：向左下错开 -->
+        <rect
+            x="8"
+            y="18"
+            width="34"
+            height="34"
+            rx="7"
+            fill="#b9370f"
+            transform="rotate(-16 25 35)"
+        />
+        <!-- 中间层：向右上错开 -->
+        <rect
+            x="22"
+            y="10"
+            width="34"
+            height="34"
+            rx="7"
+            fill="url(#paperMid)"
+            transform="rotate(14 39 27)"
+        />
+        <!-- 顶层纸张：略微倾斜 -->
+        <rect
+            x="15"
+            y="16"
+            width="35"
+            height="35"
+            rx="8"
+            fill="url(#paperTop)"
+            transform="rotate(-4 32.5 33.5)"
+        />
+        <!-- 顶层右上角折角 -->
+        <path d="M43 16 L50 23 L43 23 Z" fill="#f08a3c" transform="rotate(-4 32.5 33.5)" />
+    </g>
+
+    <!-- 纸面上的火花：代表 soul -->
+    <path
+        d="M33 25 L35 31 L41 33 L35 35 L33 41 L31 35 L25 33 L31 31 Z"
+        fill="#1a1206"
+    />
+</svg>

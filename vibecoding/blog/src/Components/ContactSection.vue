@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { contacts, profile } from '@/data/profile';
+import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
  * 联系区块：GitHub 主页与站点地址
@@ -19,7 +20,8 @@ import { contacts, profile } from '@/data/profile';
                     </p>
                     <div class="contact-actions">
                         <a class="btn btn-primary" :href="profile.github" target="_blank" rel="noopener">
-                            GitHub · {{ profile.name }}
+                            <GitHubIcon :size="18" />
+                            <span>GitHub · {{ profile.handle }}</span>
                         </a>
                     </div>
                 </div>
@@ -37,7 +39,8 @@ import { contacts, profile } from '@/data/profile';
                             target="_blank"
                             rel="noopener"
                         >
-                            {{ item.value }}
+                            <GitHubIcon v-if="item.label === 'GitHub'" :size="16" />
+                            <span>{{ item.value }}</span>
                         </a>
                     </li>
                 </ul>
@@ -96,6 +99,10 @@ import { contacts, profile } from '@/data/profile';
 }
 
 .contact-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
     font-size: 16px;
     font-weight: 600;
     transition: color 0.25s var(--ease-out);

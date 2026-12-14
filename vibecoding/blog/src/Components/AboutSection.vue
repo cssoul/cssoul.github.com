@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { about, profile } from '@/data/profile';
+import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
  * 关于我：自我介绍 + 正在做的事 + 造物清单
@@ -14,7 +15,7 @@ import { about, profile } from '@/data/profile';
                 <span class="section-eyebrow">About</span>
                 <h2 class="section-title">关于我</h2>
                 <p class="section-desc">
-                    Focusing：{{ profile.focusing.join(' | ') }}
+                    Focusing：{{ profile.focusing.join(' · ') }}
                 </p>
             </div>
 
@@ -37,7 +38,8 @@ import { about, profile } from '@/data/profile';
                     </p>
 
                     <a class="btn" :href="profile.github" target="_blank" rel="noopener">
-                        访问 GitHub 主页
+                        <GitHubIcon :size="18" />
+                        <span>访问 GitHub 主页</span>
                     </a>
                 </article>
 
@@ -106,7 +108,7 @@ import { about, profile } from '@/data/profile';
     border: 2px solid rgba(255, 180, 84, 0.6);
     border-radius: 50%;
     object-fit: cover;
-    object-position: 50% 16%;
+    object-position: 50% 50%;
 }
 
 .about-name {

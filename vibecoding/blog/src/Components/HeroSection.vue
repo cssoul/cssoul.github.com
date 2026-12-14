@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { profile } from '@/data/profile';
 import ThreeStage from '@/Components/ThreeStage.vue';
+import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
  * 首屏：多层视差背景 + 三维舞台 + 头像与标题
@@ -146,12 +147,21 @@ onBeforeUnmount(() => {
                         <i v-if="index < profile.focusing.length - 1" class="hero-dot"></i>
                     </span>
                 </p>
-                <p class="hero-tagline">{{ profile.tagline }}</p>
+                <p
+                    v-for="(line, index) in profile.signature"
+                    :key="line"
+                    class="hero-tagline"
+                    :class="{ 'hero-signature': index > 0 }"
+                    :style="{ animationDelay: `${0.55 + index * 0.12}s` }"
+                >
+                    {{ line }}
+                </p>
 
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="#posts">看看我做了什么</a>
                     <a class="btn" :href="profile.github" target="_blank" rel="noopener">
-                        GitHub 主页
+                        <GitHubIcon :size="18" />
+                        <span>GitHub 主页</span>
                     </a>
                 </div>
             </div>
@@ -161,7 +171,7 @@ onBeforeUnmount(() => {
                 <img class="hero-avatar" :src="profile.avatar" :alt="`${profile.name} 的头像`" />
                 <div class="hero-card-meta">
                     <span class="hero-card-name">{{ profile.name }}</span>
-                    <span class="hero-card-role">AI 产品 · 独立开发 · 前端</span>
+                    <span class="hero-card-role">{{ profile.focusing.join(' · ') }}</span>
                 </div>
             </div>
         </div>
@@ -237,7 +247,7 @@ onBeforeUnmount(() => {
     display: grid;
     align-items: center;
     gap: 48px;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     will-change: transform, opacity;
 }
 
@@ -297,6 +307,14 @@ onBeforeUnmount(() => {
     animation: hero-rise 0.8s var(--ease-out) 0.55s both;
 }
 
+/* 个性签名：第二行起换用强调色，与正文区分 */
+.hero-signature {
+    margin-top: 6px;
+    color: var(--color-accent);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+}
+
 .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -308,8 +326,8 @@ onBeforeUnmount(() => {
 .hero-card {
     position: relative;
     justify-self: center;
-    width: min(340px, 78vw);
-    padding: 14px 14px 20px;
+    width: min(300px, 78vw);
+    padding: 14px 32px 20px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: rgba(27, 32, 43, 0.72);
@@ -331,18 +349,19 @@ onBeforeUnmount(() => {
 }
 
 .hero-avatar {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: var(--radius-md);
+    margin: 0 auto;
+    width: 70%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
     object-fit: cover;
-    object-position: 50% 12%;
+    object-position: 50% 45%;
 }
 
 .hero-card-meta {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 14px 6px 0;
+    padding: 32px 6px 0;
     text-align: center;
 }
 
