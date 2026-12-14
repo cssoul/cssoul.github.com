@@ -1,0 +1,27 @@
+{
+    "name": "cssoul-blog",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "description": "cssoul 个人博客（Vue 3 + TypeScript + ECharts + Three.js）",
+    "scripts": {
+        "dev": "vite",
+        "typecheck": "vue-tsc --noEmit",
+        "build": "vue-tsc --noEmit && vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "echarts": "^6.1.0",
+        "three": "^0.187.0",
+        "vue": "^3.5.47",
+        "vue-router": "^5.7.1"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "@types/three": "^0.187.0",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "typescript": "~5.9.3",
+        "vite": "^8.4.3",
+        "vue-tsc": "^3.4.1"
+    }
+}

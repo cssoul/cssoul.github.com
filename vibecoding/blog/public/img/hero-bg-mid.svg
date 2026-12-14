@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <!-- 黏土质感：柔和的高光与阴影 -->
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffd79a" />
+            <stop offset="55%" stop-color="#ffb454" />
+            <stop offset="100%" stop-color="#e0763a" />
+        </linearGradient>
+        <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#b9a8ff" />
+            <stop offset="55%" stop-color="#8b7dff" />
+            <stop offset="100%" stop-color="#4c3fb0" />
+        </linearGradient>
+        <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9be0ff" />
+            <stop offset="100%" stop-color="#5cc8ff" />
+        </linearGradient>
+        <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3fa8dd" />
+            <stop offset="100%" stop-color="#2a6f9c" />
+        </linearGradient>
+        <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2c86b8" />
+            <stop offset="100%" stop-color="#1b4f73" />
+        </linearGradient>
+        <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#c8f7d6" />
+            <stop offset="50%" stop-color="#4ade80" />
+            <stop offset="100%" stop-color="#1f8a4a" />
+        </radialGradient>
+        <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffb199" />
+            <stop offset="55%" stop-color="#ff7a59" />
+            <stop offset="100%" stop-color="#c24a2c" />
+        </linearGradient>
+    </defs>
+
+    <!-- 发光圆环 -->
+    <g transform="translate(330 300)">
+        <ellipse cx="0" cy="0" rx="112" ry="112" fill="none" stroke="url(#ringGrad)" stroke-width="40" />
+        <path d="M -84 -40 A 96 96 0 0 1 30 -92" fill="none" stroke="#fff3dc" stroke-width="12" stroke-linecap="round" opacity="0.7" />
+    </g>
+
+    <!-- 二十面体 -->
+    <g transform="translate(1520 250)">
+        <polygon points="0,-110 95,-55 95,55 0,110 -95,55 -95,-55" fill="url(#gemGrad)" />
+        <polygon points="0,-110 95,-55 0,0 -95,-55" fill="#ffffff" opacity="0.22" />
+        <polyline points="-95,-55 0,0 95,-55" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+        <polyline points="0,0 0,110" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.25" />
+        <polyline points="-95,55 0,0 95,55" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25" />
+    </g>
+
+    <!-- 等距立方体 -->
+    <g transform="translate(1180 610)">
+        <polygon points="0,-86 86,-43 0,0 -86,-43" fill="url(#cubeTop)" />
+        <polygon points="-86,-43 0,0 0,86 -86,43" fill="url(#cubeLeft)" />
+        <polygon points="86,-43 0,0 0,86 86,43" fill="url(#cubeRight)" />
+        <polyline points="-86,-43 0,0 86,-43" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.35" />
+    </g>
+
+    <!-- 圆球 -->
+    <g transform="translate(640 690)">
+        <circle cx="0" cy="0" r="78" fill="url(#ballGrad)" />
+        <ellipse cx="-24" cy="-30" rx="26" ry="16" fill="#ffffff" opacity="0.45" transform="rotate(-24 -24 -30)" />
+    </g>
+
+    <!-- 圆锥 -->
+    <g transform="translate(1710 640)">
+        <polygon points="0,-96 76,64 -76,64" fill="url(#coneGrad)" stroke-linejoin="round" />
+        <ellipse cx="0" cy="64" rx="76" ry="20" fill="#c24a2c" />
+        <polygon points="0,-96 76,64 22,64" fill="#ffffff" opacity="0.16" />
+    </g>
+
+    <!-- 漂浮的小物件 -->
+    <g>
+        <rect x="470" y="520" width="40" height="40" rx="12" fill="#ffb454" opacity="0.85" transform="rotate(18 490 540)" />
+        <rect x="1000" y="210" width="34" height="34" rx="10" fill="#5cc8ff" opacity="0.8" transform="rotate(-22 1017 227)" />
+        <circle cx="880" cy="480" r="18" fill="#8b7dff" opacity="0.8" />
+        <circle cx="1340" cy="460" r="14" fill="#4ade80" opacity="0.8" />
+        <rect x="160" y="640" width="30" height="30" rx="9" fill="#ff7a59" opacity="0.8" transform="rotate(30 175 655)" />
+        <circle cx="1860" cy="470" r="12" fill="#ffb454" opacity="0.75" />
+    </g>
+</svg>

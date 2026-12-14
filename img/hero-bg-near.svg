@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <!-- 桌面：深色木纹 -->
+        <linearGradient id="deskFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4a3526" />
+            <stop offset="100%" stop-color="#1e150f" />
+        </linearGradient>
+        <linearGradient id="deskEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffd79a" stop-opacity="0.15" />
+            <stop offset="35%" stop-color="#ffd79a" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#ffd79a" stop-opacity="0.1" />
+        </linearGradient>
+        <!-- 显示器 -->
+        <linearGradient id="frameFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3a4356" />
+            <stop offset="100%" stop-color="#1d2330" />
+        </linearGradient>
+        <linearGradient id="screenFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#141c2c" />
+            <stop offset="100%" stop-color="#0b1018" />
+        </linearGradient>
+        <!-- 台灯暖光 -->
+        <radialGradient id="lampGlow" cx="50%" cy="0%" r="100%">
+            <stop offset="0%" stop-color="#ffd79a" stop-opacity="0.55" />
+            <stop offset="60%" stop-color="#ffb454" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#ffb454" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="cupFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff9d7e" />
+            <stop offset="100%" stop-color="#d9543a" />
+        </linearGradient>
+    </defs>
+
+    <!-- 桌面 -->
+    <g>
+        <rect x="-60" y="860" width="2040" height="320" rx="44" fill="url(#deskFill)" />
+        <rect x="-60" y="860" width="2040" height="10" rx="5" fill="url(#deskEdge)" />
+        <rect x="120" y="930" width="520" height="8" rx="4" fill="#ffffff" opacity="0.05" />
+        <rect x="980" y="980" width="640" height="8" rx="4" fill="#ffffff" opacity="0.05" />
+        <rect x="420" y="1030" width="380" height="8" rx="4" fill="#ffffff" opacity="0.04" />
+    </g>
+
+    <!-- 左侧显示器：代码 -->
+    <g transform="translate(110 520)">
+        <rect x="196" y="292" width="38" height="58" rx="8" fill="#262d3c" />
+        <rect x="130" y="340" width="170" height="22" rx="11" fill="#2f3748" />
+        <rect x="0" y="0" width="430" height="300" rx="26" fill="url(#frameFill)" />
+        <rect x="16" y="16" width="398" height="268" rx="16" fill="url(#screenFill)" />
+        <g>
+            <rect x="40" y="46" width="120" height="14" rx="7" fill="#ffb454" />
+            <rect x="170" y="46" width="70" height="14" rx="7" fill="#5cc8ff" opacity="0.8" />
+            <rect x="40" y="78" width="190" height="14" rx="7" fill="#8b7dff" opacity="0.85" />
+            <rect x="240" y="78" width="90" height="14" rx="7" fill="#4ade80" opacity="0.8" />
+            <rect x="64" y="110" width="150" height="14" rx="7" fill="#aab2c2" opacity="0.55" />
+            <rect x="224" y="110" width="110" height="14" rx="7" fill="#ff7a59" opacity="0.85" />
+            <rect x="64" y="142" width="210" height="14" rx="7" fill="#5cc8ff" opacity="0.6" />
+            <rect x="40" y="174" width="130" height="14" rx="7" fill="#4ade80" opacity="0.85" />
+            <rect x="180" y="174" width="80" height="14" rx="7" fill="#ffb454" opacity="0.7" />
+            <rect x="40" y="206" width="170" height="14" rx="7" fill="#aab2c2" opacity="0.45" />
+            <rect x="64" y="238" width="120" height="14" rx="7" fill="#8b7dff" opacity="0.7" />
+        </g>
+    </g>
+
+    <!-- 右侧显示器：图表 -->
+    <g transform="translate(1330 470)">
+        <rect x="226" y="332" width="42" height="66" rx="8" fill="#262d3c" />
+        <rect x="150" y="388" width="194" height="24" rx="12" fill="#2f3748" />
+        <rect x="0" y="0" width="494" height="342" rx="28" fill="url(#frameFill)" />
+        <rect x="18" y="18" width="458" height="306" rx="18" fill="url(#screenFill)" />
+        <g>
+            <rect x="46" y="46" width="150" height="16" rx="8" fill="#5cc8ff" />
+            <rect x="206" y="46" width="90" height="16" rx="8" fill="#ffb454" opacity="0.8" />
+            <polyline
+                points="52,262 122,214 192,236 262,160 332,186 402,120 450,140"
+                fill="none"
+                stroke="#ffb454"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+            <circle cx="402" cy="120" r="14" fill="#ffd79a" />
+            <rect x="52" y="280" width="398" height="8" rx="4" fill="#ffffff" opacity="0.1" />
+            <rect x="52" y="90" width="120" height="12" rx="6" fill="#4ade80" opacity="0.75" />
+            <rect x="52" y="116" width="180" height="12" rx="6" fill="#8b7dff" opacity="0.7" />
+        </g>
+    </g>
+
+    <!-- 台灯 -->
+    <g transform="translate(660 560)">
+        <ellipse cx="0" cy="300" rx="240" ry="150" fill="url(#lampGlow)" />
+        <rect x="-10" y="120" width="20" height="180" rx="10" fill="#2f3748" />
+        <rect x="-70" y="288" width="140" height="24" rx="12" fill="#3a4356" />
+        <path d="M -90 130 L 90 130 L 56 40 L -56 40 Z" fill="url(#frameFill)" stroke-linejoin="round" />
+        <ellipse cx="0" cy="130" rx="90" ry="16" fill="#ffd79a" opacity="0.85" />
+    </g>
+
+    <!-- 咖啡杯 -->
+    <g transform="translate(1130 800)">
+        <path d="M -56 -6 L 56 -6 L 46 66 Q 44 78 32 78 L -32 78 Q -44 78 -46 66 Z" fill="url(#cupFill)" />
+        <path d="M 52 8 Q 92 8 92 38 Q 92 64 50 60" fill="none" stroke="#e0664a" stroke-width="14" stroke-linecap="round" />
+        <ellipse cx="0" cy="-6" rx="56" ry="14" fill="#5a2a1c" />
+        <ellipse cx="0" cy="-6" rx="44" ry="9" fill="#7a3d28" />
+        <path d="M -18 -34 Q -28 -52 -16 -68" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.3" />
+        <path d="M 12 -34 Q 2 -52 14 -68" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.3" />
+    </g>
+
+    <!-- 键盘 -->
+    <g transform="translate(820 916)">
+        <rect x="0" y="0" width="380" height="72" rx="20" fill="#2f3748" />
+        <g fill="#48546c">
+            <rect x="18" y="14" width="34" height="18" rx="6" />
+            <rect x="60" y="14" width="34" height="18" rx="6" />
+            <rect x="102" y="14" width="34" height="18" rx="6" />
+            <rect x="144" y="14" width="34" height="18" rx="6" />
+            <rect x="186" y="14" width="34" height="18" rx="6" />
+            <rect x="228" y="14" width="34" height="18" rx="6" />
+            <rect x="270" y="14" width="34" height="18" rx="6" />
+            <rect x="312" y="14" width="50" height="18" rx="6" />
+            <rect x="18" y="40" width="50" height="18" rx="6" />
+            <rect x="76" y="40" width="34" height="18" rx="6" />
+            <rect x="118" y="40" width="34" height="18" rx="6" />
+            <rect x="160" y="40" width="34" height="18" rx="6" />
+            <rect x="202" y="40" width="34" height="18" rx="6" />
+            <rect x="244" y="40" width="34" height="18" rx="6" />
+            <rect x="286" y="40" width="76" height="18" rx="6" />
+        </g>
+        <rect x="144" y="14" width="34" height="18" rx="6" fill="#ffb454" opacity="0.9" />
+        <rect x="202" y="40" width="34" height="18" rx="6" fill="#5cc8ff" opacity="0.9" />
+    </g>
+</svg>

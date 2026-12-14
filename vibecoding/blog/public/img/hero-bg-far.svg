@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <!-- 夜空：深色影棚 + 左上角暖色顶光 -->
+        <radialGradient id="sky" cx="32%" cy="6%" r="120%">
+            <stop offset="0%" stop-color="#33405c" />
+            <stop offset="45%" stop-color="#1a2132" />
+            <stop offset="100%" stop-color="#0b0e14" />
+        </radialGradient>
+        <radialGradient id="keyLight" cx="26%" cy="-8%" r="70%">
+            <stop offset="0%" stop-color="#ffd79a" stop-opacity="0.6" />
+            <stop offset="40%" stop-color="#ffb454" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#ffb454" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="cloudFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4a5878" stop-opacity="0.5" />
+            <stop offset="100%" stop-color="#1a2132" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="towerFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2b3752" />
+            <stop offset="100%" stop-color="#121826" />
+        </linearGradient>
+        <pattern id="winWarm" width="36" height="46" patternUnits="userSpaceOnUse">
+            <rect x="9" y="11" width="17" height="22" rx="6" fill="#ffcf8a" opacity="0.7" />
+        </pattern>
+        <pattern id="winCool" width="36" height="46" patternUnits="userSpaceOnUse">
+            <rect x="9" y="11" width="17" height="22" rx="6" fill="#8fd3ff" opacity="0.45" />
+        </pattern>
+    </defs>
+
+    <rect width="1920" height="1080" fill="url(#sky)" />
+    <rect width="1920" height="1080" fill="url(#keyLight)" />
+
+    <!-- 星星 -->
+    <g fill="#ffe9c4">
+        <circle cx="120" cy="96" r="3" opacity="0.8" />
+        <circle cx="246" cy="188" r="2" opacity="0.5" />
+        <circle cx="332" cy="72" r="4" opacity="0.9" />
+        <circle cx="468" cy="150" r="2" opacity="0.6" />
+        <circle cx="574" cy="64" r="3" opacity="0.7" />
+        <circle cx="690" cy="212" r="2" opacity="0.45" />
+        <circle cx="802" cy="110" r="4" opacity="0.85" />
+        <circle cx="918" cy="176" r="2" opacity="0.55" />
+        <circle cx="1036" cy="84" r="3" opacity="0.75" />
+        <circle cx="1148" cy="146" r="2" opacity="0.5" />
+        <circle cx="1262" cy="70" r="4" opacity="0.9" />
+        <circle cx="1378" cy="198" r="2" opacity="0.5" />
+        <circle cx="1492" cy="118" r="3" opacity="0.7" />
+        <circle cx="1606" cy="66" r="2" opacity="0.6" />
+        <circle cx="1724" cy="164" r="4" opacity="0.8" />
+        <circle cx="1846" cy="92" r="3" opacity="0.65" />
+        <circle cx="168" cy="306" r="2" opacity="0.45" />
+        <circle cx="404" cy="338" r="3" opacity="0.6" />
+        <circle cx="640" cy="300" r="2" opacity="0.4" />
+        <circle cx="880" cy="352" r="3" opacity="0.55" />
+        <circle cx="1120" cy="296" r="2" opacity="0.5" />
+        <circle cx="1340" cy="340" r="3" opacity="0.6" />
+        <circle cx="1560" cy="288" r="2" opacity="0.45" />
+        <circle cx="1790" cy="330" r="3" opacity="0.55" />
+        <circle cx="96" cy="452" r="2" opacity="0.35" />
+        <circle cx="520" cy="470" r="2" opacity="0.4" />
+        <circle cx="1010" cy="452" r="2" opacity="0.35" />
+        <circle cx="1460" cy="462" r="2" opacity="0.4" />
+        <circle cx="1880" cy="440" r="2" opacity="0.35" />
+    </g>
+
+    <!-- 云层：圆润的卡通云朵 -->
+    <g fill="url(#cloudFill)">
+        <g transform="translate(140 520)">
+            <circle cx="0" cy="60" r="70" />
+            <circle cx="90" cy="20" r="96" />
+            <circle cx="210" cy="44" r="84" />
+            <circle cx="300" cy="70" r="64" />
+            <rect x="-60" y="70" width="420" height="70" rx="35" />
+        </g>
+        <g transform="translate(1180 430) scale(1.15)">
+            <circle cx="0" cy="60" r="70" />
+            <circle cx="90" cy="20" r="96" />
+            <circle cx="210" cy="44" r="84" />
+            <circle cx="300" cy="70" r="64" />
+            <rect x="-60" y="70" width="420" height="70" rx="35" />
+        </g>
+        <g transform="translate(640 610) scale(0.8)">
+            <circle cx="0" cy="60" r="70" />
+            <circle cx="90" cy="20" r="96" />
+            <circle cx="210" cy="44" r="84" />
+            <circle cx="300" cy="70" r="64" />
+            <rect x="-60" y="70" width="420" height="70" rx="35" />
+        </g>
+    </g>
+
+    <!-- 城市天际线 -->
+    <g>
+        <g>
+            <rect x="0" y="780" width="120" height="300" rx="14" fill="url(#towerFill)" />
+            <rect x="12" y="794" width="96" height="286" fill="url(#winCool)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="110" y="660" width="90" height="420" rx="14" fill="url(#towerFill)" />
+            <rect x="122" y="674" width="66" height="406" fill="url(#winWarm)" opacity="0.55" />
+            <rect x="150" y="620" width="10" height="44" rx="5" fill="#2b3752" />
+            <circle cx="155" cy="614" r="8" fill="#ff7a59" />
+        </g>
+        <g>
+            <rect x="200" y="820" width="140" height="260" rx="14" fill="url(#towerFill)" />
+            <rect x="212" y="834" width="116" height="246" fill="url(#winCool)" opacity="0.45" />
+        </g>
+        <g>
+            <rect x="330" y="720" width="100" height="360" rx="14" fill="url(#towerFill)" />
+            <rect x="342" y="734" width="76" height="346" fill="url(#winWarm)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="430" y="600" width="80" height="480" rx="14" fill="url(#towerFill)" />
+            <rect x="442" y="614" width="56" height="466" fill="url(#winCool)" opacity="0.55" />
+            <rect x="465" y="556" width="10" height="48" rx="5" fill="#2b3752" />
+            <circle cx="470" cy="550" r="8" fill="#ffb454" />
+        </g>
+        <g>
+            <rect x="510" y="780" width="150" height="300" rx="14" fill="url(#towerFill)" />
+            <rect x="522" y="794" width="126" height="286" fill="url(#winWarm)" opacity="0.45" />
+        </g>
+        <g>
+            <rect x="660" y="680" width="110" height="400" rx="14" fill="url(#towerFill)" />
+            <rect x="672" y="694" width="86" height="386" fill="url(#winCool)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="770" y="830" width="90" height="250" rx="14" fill="url(#towerFill)" />
+            <rect x="782" y="844" width="66" height="236" fill="url(#winWarm)" opacity="0.45" />
+        </g>
+        <g>
+            <rect x="860" y="740" width="130" height="340" rx="14" fill="url(#towerFill)" />
+            <rect x="872" y="754" width="106" height="326" fill="url(#winCool)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="990" y="640" width="100" height="440" rx="14" fill="url(#towerFill)" />
+            <rect x="1002" y="654" width="76" height="426" fill="url(#winWarm)" opacity="0.55" />
+            <rect x="1035" y="596" width="10" height="48" rx="5" fill="#2b3752" />
+            <circle cx="1040" cy="590" r="8" fill="#5cc8ff" />
+        </g>
+        <g>
+            <rect x="1090" y="800" width="140" height="280" rx="14" fill="url(#towerFill)" />
+            <rect x="1102" y="814" width="116" height="266" fill="url(#winCool)" opacity="0.45" />
+        </g>
+        <g>
+            <rect x="1230" y="700" width="90" height="380" rx="14" fill="url(#towerFill)" />
+            <rect x="1242" y="714" width="66" height="366" fill="url(#winWarm)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="1320" y="760" width="120" height="320" rx="14" fill="url(#towerFill)" />
+            <rect x="1332" y="774" width="96" height="306" fill="url(#winCool)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="1440" y="620" width="100" height="460" rx="14" fill="url(#towerFill)" />
+            <rect x="1452" y="634" width="76" height="446" fill="url(#winWarm)" opacity="0.55" />
+            <rect x="1485" y="576" width="10" height="48" rx="5" fill="#2b3752" />
+            <circle cx="1490" cy="570" r="8" fill="#ff7a59" />
+        </g>
+        <g>
+            <rect x="1540" y="780" width="140" height="300" rx="14" fill="url(#towerFill)" />
+            <rect x="1552" y="794" width="116" height="286" fill="url(#winCool)" opacity="0.45" />
+        </g>
+        <g>
+            <rect x="1680" y="680" width="110" height="400" rx="14" fill="url(#towerFill)" />
+            <rect x="1692" y="694" width="86" height="386" fill="url(#winWarm)" opacity="0.5" />
+        </g>
+        <g>
+            <rect x="1790" y="740" width="130" height="340" rx="14" fill="url(#towerFill)" />
+            <rect x="1802" y="754" width="106" height="326" fill="url(#winCool)" opacity="0.5" />
+        </g>
+    </g>
+</svg>

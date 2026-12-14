@@ -1,0 +1,48 @@
+# 操作系统生成的垃圾文件
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# 版本控制目录
+.svn
+
+# 依赖包
+node_modules/
+.pnpm-store/
+.yarn/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# 本地环境变量
+.env
+.env.*
+!.env.example
+
+# 编辑器与 IDE
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.iml
+
+# 博客源码（vibecoding/blog）的本地缓存与中间产物
+# 注意：正式构建产物直接输出到仓库根目录，用于 GitHub Pages 部署，不能忽略
+vibecoding/blog/dist/
+vibecoding/blog/.vite/
+vibecoding/blog/node_modules/
+vibecoding/blog/.DS_Store
+vibecoding/blog/*.local
+
+# GitHub Pages 自定义域名配置，必须保留
+!CNAME
