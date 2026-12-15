@@ -1,22 +1,29 @@
-cssoul.github.io
+简介
 =================
 
-AI 分享站点，聚焦 **AI 产品 · 独立开发 · Vibe Coding** 相关的知识、工具与实践记录，托管在 GitHub Pages：<https://cssoul.github.io/>
+聚焦 **AI 产品 · 独立开发 · Vibe Coding** 相关的知识、工具与实践记录，项目构建可以托管部署到GitHub Pages。
 
-主理人 **達也**（GitHub 账号 cssoul），个性签名：間欠的なディザリング 🤪。
 
 ## 站点内容
 
 - 首屏：视差背景 + Three.js 悬浮几何体与星空
 - 关于我：做过的项目与正在探索的方向
 - 实践笔记：四个开源项目的设计与实现
-  - [green-energy-power-station](https://github.com/cssoul/green-energy-power-station) 绿能光伏电站 · 三维数字孪生
-  - [magic-games](https://github.com/cssoul/magic-games) 飞天扫帚 · 魔法山谷
-  - [3d-building-mini-game](https://github.com/cssoul/3d-building-mini-game) 四季小镇 · 云溪
-  - [3d-flight-chess-game](https://github.com/cssoul/3d-flight-chess-game) SKYLINE RALLY · 云顶都会 3D 飞行棋
-- 数据看板：ECharts 图表与项目数字
-- 小游戏：[一灯一念](https://cssoul.github.io/games/one-light-one-wish)
 - 联系：邮箱 <cssoulvip@gmail.com> · GitHub 主页 <https://github.com/cssoul>
+
+## 开源说明
+
+本站源码与实践项目均开源在 GitHub，欢迎 Star、Fork，也欢迎提 Issue 交流想法与建议。
+
+- 站点仓库：<https://github.com/cssoul/cssoul.github.com>
+- 站点源码：`vibecoding/blog/`（Vue 3 + TypeScript + Vite）
+- 实践项目：上文列出的四个项目各自拥有独立仓库，可直接查看源码与提交记录。
+
+使用约定：
+
+- 文章与代码主要用于技术分享与学习交流，转载或二次发布请注明出处。
+- 仓库暂未附带单独的 LICENSE 文件；如需商用或再分发，请先通过邮箱 <cssoulvip@gmail.com> 联系作者确认。
+- 问题反馈与建议：GitHub Issues 或邮箱 <cssoulvip@gmail.com>。
 
 ## 技术栈
 
@@ -64,4 +71,3 @@ cd vibecoding/blog
 npm run build      # 类型检查 + vite build，产物写入仓库根目录
 ```
 
-构建不会清空输出目录（`emptyOutDir: false`），因此 `CNAME`、`games/`、`static/` 等原有文件不会被删除。
