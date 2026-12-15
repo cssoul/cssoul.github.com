@@ -16,7 +16,7 @@ AI 分享站点，聚焦 **AI 产品 · 独立开发 · Vibe Coding** 相关的�
   - [3d-flight-chess-game](https://github.com/cssoul/3d-flight-chess-game) SKYLINE RALLY · 云顶都会 3D 飞行棋
 - 数据看板：ECharts 图表与项目数字
 - 小游戏：[一灯一念](https://cssoul.github.io/games/one-light-one-wish)
-- 联系：GitHub 主页 <https://github.com/cssoul>
+- 联系：邮箱 <cssoulvip@gmail.com> · GitHub 主页 <https://github.com/cssoul>
 
 ## 技术栈
 

@@ -100,8 +100,8 @@ export const contacts: ContactItem[] = [
         href: 'https://github.com/cssoul'
     },
     {
-        label: '站点',
-        value: 'cssoul.github.io',
-        href: 'https://cssoul.github.io/'
+        label: '邮箱',
+        value: '✉️ cssoulvip@gmail.com',
+        href: 'mailto:cssoulvip@gmail.com'
     }
 ];

@@ -3,7 +3,7 @@ import { contacts, profile } from '@/data/profile';
 import GitHubIcon from '@/Components/GitHubIcon.vue';
 
 /**
- * 联系区块：GitHub 主页与站点地址
+ * 联系区块：GitHub 主页与邮箱
  */
 </script>
 
@@ -15,7 +15,7 @@ import GitHubIcon from '@/Components/GitHubIcon.vue';
                     <span class="section-eyebrow">Contact</span>
                     <h2 class="section-title">一起做点有意思的东西</h2>
                     <p class="contact-desc">
-                        对 AI 产品、独立开发或前端工程有想法，欢迎来 GitHub 找我交流，
+                        对 AI 产品、独立开发或 Vibe Coding 有想法，欢迎发邮件或来 GitHub 找我交流，
                         也可以直接翻翻我的仓库。
                     </p>
                     <div class="contact-actions">
@@ -36,8 +36,8 @@ import GitHubIcon from '@/Components/GitHubIcon.vue';
                         <a
                             class="contact-value"
                             :href="item.href"
-                            target="_blank"
-                            rel="noopener"
+                            :target="item.href.startsWith('mailto:') ? undefined : '_blank'"
+                            :rel="item.href.startsWith('mailto:') ? undefined : 'noopener'"
                         >
                             <GitHubIcon v-if="item.label === 'GitHub'" :size="16" />
                             <span>{{ item.value }}</span>
