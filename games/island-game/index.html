@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#80d9dd">
+  <title>海屿 · 一座可以慢慢游的小岛</title>
+  <style>
+    :root { color-scheme: light; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #8bd6df; }
+    body { color: #fff; user-select: none; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+    .ui { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+    .glass { background: rgba(18, 56, 67, .25); border: 1px solid rgba(255,255,255,.24); box-shadow: 0 8px 28px rgba(3,43,62,.12), inset 0 1px rgba(255,255,255,.15); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .brand { position: absolute; top: max(22px, env(safe-area-inset-top)); left: max(24px, env(safe-area-inset-left)); text-shadow: 0 2px 12px rgba(0,55,70,.25); }
+    .brand h1 { margin: 0; font-size: 25px; font-weight: 500; letter-spacing: .34em; }
+    .brand p { margin: 7px 0 0; font-size: 11px; letter-spacing: .12em; opacity: .76; }
+    .stats { position: absolute; top: max(22px, env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right)); display: flex; gap: 8px; align-items: center; pointer-events: auto; }
+    .pill { min-height: 36px; padding: 9px 13px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+    button.pill { transition: background .2s, transform .2s; }
+    button.pill:hover { background: rgba(255,255,255,.22); }
+    button.pill:active { transform: scale(.95); }
+    .toast { position: absolute; left: 50%; top: 16%; transform: translate(-50%, -8px); min-width: 240px; max-width: min(480px, 86vw); padding: 15px 23px; border-radius: 16px; text-align: center; opacity: 0; transition: opacity .45s, transform .45s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast small { display: block; font-size: 10px; letter-spacing: .18em; opacity: .68; margin-bottom: 6px; }
+    .toast span { font-size: 14px; line-height: 1.7; }
+    .place { position: absolute; left: max(28px, env(safe-area-inset-left)); bottom: 118px; opacity: 0; transform: translateY(8px); transition: opacity 1s, transform 1s; text-shadow: 0 2px 15px rgba(0,35,50,.4); }
+    .place.show { opacity: 1; transform: translateY(0); }
+    .place small { display: block; font-size: 10px; letter-spacing: .28em; opacity: .65; margin-bottom: 6px; }
+    .place strong { font-weight: 400; font-size: 22px; letter-spacing: .18em; }
+    .bottom { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 11px; }
+    .hint { font-size: 10px; letter-spacing: .1em; opacity: .72; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,40,60,.5); }
+    .energy { width: 156px; height: 24px; border-radius: 18px; padding: 7px 10px; display: flex; align-items: center; gap: 8px; }
+    .energy i { display: block; flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.2); }
+    .energy b { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg,#b9ffe8,#fff7bd); box-shadow: 0 0 8px #c7ffe8; transition: width .12s linear; }
+    .energy em { font-size: 10px; font-style: normal; opacity: .8; }
+    .actions { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
+    .round { width: 48px; height: 48px; border-radius: 50%; font-size: 12px; display: grid; place-items: center; transition: transform .15s, background .2s; }
+    .round:active, .round.active { transform: scale(.92); background: rgba(255,255,255,.28); }
+    #boost { width: 62px; height: 62px; font-size: 24px; color: #fff7c7; }
+    #fish { position: absolute; right: max(28px, env(safe-area-inset-right)); bottom: 112px; min-width: 90px; height: 44px; border-radius: 24px; padding: 0 18px; font-size: 13px; letter-spacing: .12em; pointer-events: auto; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+    #fish.show { opacity: 1; transform: translateY(0); }
+    #fish.bite { background: rgba(255,174,92,.6); animation: pulse .55s infinite alternate; }
+    @keyframes pulse { to { box-shadow: 0 0 0 10px rgba(255,230,170,0), 0 0 24px rgba(255,213,135,.6); } }
+    .guide { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(4,35,47,.25); opacity: 0; visibility: hidden; transition: opacity .25s; pointer-events: auto; }
+    .guide.show { opacity: 1; visibility: visible; }
+    .guide-panel { width: min(570px, 90vw); max-height: 76vh; overflow: auto; padding: 25px; border-radius: 24px; color: #f4ffff; }
+    .guide-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .guide-head h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: .15em; }
+    .guide-head button { background: transparent; font-size: 22px; opacity: .7; }
+    .fish-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .fish-card { border-radius: 14px; padding: 14px 6px; text-align: center; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+    .fish-icon { width: 42px; height: 20px; margin: 3px auto 10px; border-radius: 60% 45% 45% 60%; background: var(--c,#83d4cf); position: relative; opacity: .95; }
+    .fish-icon::after { content:""; position: absolute; right: -11px; top: 2px; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 0; border-left: 13px solid var(--c,#83d4cf); }
+    .fish-card.locked .fish-icon { filter: grayscale(1); opacity: .18; }
+    .fish-card strong { display: block; font-size: 12px; font-weight: 400; }
+    .fish-card small { display: block; margin-top: 5px; font-size: 9px; opacity: .55; }
+    .loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: linear-gradient(#8bdde0,#3bacc5); transition: opacity .7s; }
+    .loading.hide { opacity: 0; pointer-events: none; }
+    .loading div { text-align: center; letter-spacing: .25em; font-size: 13px; }
+    .loading i { display: block; width: 38px; height: 38px; margin: 0 auto 18px; border: 1px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .brand { top: max(16px, env(safe-area-inset-top)); left: 18px; }
+      .brand h1 { font-size: 20px; }
+      .brand p { font-size: 9px; max-width: 140px; line-height: 1.6; }
+      .stats { top: max(14px, env(safe-area-inset-top)); right: 14px; gap: 5px; }
+      .pill { min-height: 32px; padding: 8px 10px; font-size: 10px; }
+      #bottleStat { display: flex; position: fixed; left: 18px; bottom: 132px; min-height: 28px; padding: 6px 11px; font-size: 10px; }
+      #timeStat { display: none; }
+      .toast { top: 13%; padding: 12px 17px; }
+      .toast span { font-size: 12px; }
+      .actions { right: 18px; bottom: max(20px, env(safe-area-inset-bottom)); }
+      .round { width: 43px; height: 43px; }
+      #boost { width: 62px; height: 62px; }
+      #fish { right: 20px; bottom: 102px; }
+      .bottom { left: 18px; transform: none; align-items: flex-start; bottom: max(22px, env(safe-area-inset-bottom)); }
+      .hint { display: none; }
+      .energy { width: 128px; }
+      .place { left: 20px; bottom: 85px; }
+      .place strong { font-size: 18px; }
+      .fish-grid { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="loading" id="loading"><div><i></i>正在等一阵海风</div></div>
+  <div class="ui">
+    <div class="brand"><h1>海屿</h1><p>把今天，交给海浪。</p></div>
+    <div class="stats">
+      <span class="pill glass" id="bottleStat">漂流瓶 0 / 12</span>
+      <span class="pill glass" id="timeStat">晴昼</span>
+      <button class="pill glass" id="guideBtn">图鉴 0 / 8</button>
+      <button class="pill glass" id="soundBtn">声音 开</button>
+    </div>
+    <div class="toast glass" id="toast"><small id="toastTag">海屿来信</small><span id="toastText"></span></div>
+    <div class="place" id="place"><small>此刻海屿</small><strong></strong></div>
+    <div class="bottom">
+      <div class="hint">轻点开船 · 拖动转视角 · 滚轮缩放 · 空格加速</div>
+      <div class="energy glass"><em>能量</em><i><b id="energyBar"></b></i></div>
+    </div>
+    <div class="actions">
+      <button class="round glass" id="viewBtn" title="平视 / 俯视">俯视</button>
+      <button class="round glass" id="orbitBtn" title="自动环绕">环绕</button>
+      <button class="round glass" id="dayBtn" title="切换昼夜">月夜</button>
+      <button class="round glass" id="boost" title="按住加速">⚡</button>
+    </div>
+    <button class="glass" id="fish">下竿</button>
+    <div class="guide" id="guide">
+      <div class="guide-panel glass">
+        <div class="guide-head"><h2>海屿鱼图鉴</h2><button id="closeGuide" aria-label="关闭">×</button></div>
+        <div class="fish-grid" id="fishGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    // === 基础工具与确定性随机 ===
+    const TAU = Math.PI * 2;
+    const clamp = THREE.MathUtils.clamp;
+    const lerp = THREE.MathUtils.lerp;
+    function smoothstep(a,b,x) { const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+    let seed = 41827;
+    function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function range(a,b) { return a + (b-a) * rand(); }
+    function hash(x,z) { const s = Math.sin(x*127.1 + z*311.7) * 43758.5453123; return s - Math.floor(s); }
+    function noise(x,z) {
+      const ix=Math.floor(x), iz=Math.floor(z), fx=x-ix, fz=z-iz;
+      const ux=fx*fx*(3-2*fx), uz=fz*fz*(3-2*fz);
+      return lerp(lerp(hash(ix,iz),hash(ix+1,iz),ux),lerp(hash(ix,iz+1),hash(ix+1,iz+1),ux),uz);
+    }
+    function fbm(x,z) { let v=0,a=.5; for(let i=0;i<4;i++){v+=noise(x,z)*a;x=x*2.03+7.1;z=z*2.03-3.7;a*=.5;}return v; }
+    function damp(a,b,lambda,dt) { return lerp(a,b,1-Math.exp(-lambda*dt)); }
+    function angleDelta(a,b) { return Math.atan2(Math.sin(b-a),Math.cos(b-a)); }
+    function whiteColors(g) { const n=g.getAttribute('position').count; g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3)); return g; }
+    // 给几何体整体刷一个顶点色，方便把不同颜色的零件合并成同一个网格（省 draw call）。
+    function tintGeo(g,hex) {
+      const c=new THREE.Color(hex),n=g.getAttribute('position').count,a=new Float32Array(n*3);
+      for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}
+      g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;
+    }
+    // 带位置/旋转的盒子零件，直接吐出一个可以直接 merge 的几何体。
+    function part(w,h,d,x,y,z,hex,rx=0,ry=0,rz=0) {
+      const g=new THREE.BoxGeometry(w,h,d);
+      g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)).setPosition(x,y,z));
+      return tintGeo(g,hex);
+    }
+    function cylPart(rt,rb,h,x,y,z,hex,rx=0,ry=0,rz=0,seg=8) {
+      const g=new THREE.CylinderGeometry(rt,rb,h,seg);
+      g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)).setPosition(x,y,z));
+      return tintGeo(g,hex);
+    }
+    // 两点之间的一根圆杆（栏杆、护条、索具都用它），同样带顶点色、可直接合并。
+    function tube(a,b,r,hex,seg=6) {
+      const dir=new THREE.Vector3().subVectors(b,a),len=dir.length();
+      const g=new THREE.CylinderGeometry(r,r,len,seg);
+      const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+      g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3().addVectors(a,b).multiplyScalar(.5),q,new THREE.Vector3(1,1,1)));
+      return tintGeo(g,hex);
+    }
+
+    // === 五张无缝程序化贴图：沙地、海底、草地、焦散、泡沫 ===
+    function periodicNoise(x,y,period) {
+      const ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy;
+      const ux=fx*fx*(3-2*fx), uy=fy*fy*(3-2*fy);
+      const h=(a,b)=>hash((a%period+period)%period,(b%period+period)%period);
+      return lerp(lerp(h(ix,iy),h(ix+1,iy),ux),lerp(h(ix,iy+1),h(ix+1,iy+1),ux),uy);
+    }
+    function makeTexture(kind,size=256) {
+      const canvas=document.createElement('canvas'); canvas.width=canvas.height=size;
+      const ctx=canvas.getContext('2d'), img=ctx.createImageData(size,size);
+      for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+        const u=x/size,v=y/size; let r,g,b;
+        const n=periodicNoise(u*12,v*12,12)*.6+periodicNoise(u*24,v*24,24)*.25+periodicNoise(u*48,v*48,48)*.15;
+        if(kind==='caustic') {
+          const a=Math.abs(Math.sin((u*8+n*.42)*TAU)*Math.cos((v*8-n*.36)*TAU));
+          const c=Math.pow(1-a,9)*.82+Math.pow(periodicNoise(u*32,v*32,32),8)*.3;
+          r=g=b=clamp(c,0,1)*255;
+        } else if(kind==='foam') {
+          const wave=Math.abs(Math.sin((u*7+v*3+n*.8)*TAU));
+          const f=Math.pow(1-wave,10)*.85+Math.pow(periodicNoise(u*36,v*36,36),10);
+          r=g=b=clamp(f,0,1)*255;
+        } else if(kind==='cloud') {
+          // 尾迹/船头浪用的云絮噪声：均值约 .5、分布宽。foam 那张是稀疏浪线，直接当密度用会整片判空。
+          const c=periodicNoise(u*8,v*8,8)*.5+periodicNoise(u*16,v*16,16)*.3+periodicNoise(u*32,v*32,32)*.2;
+          r=g=b=clamp(c,0,1)*255;
+        } else {
+          const base=kind==='grass'?[133,178,91]:kind==='seabed'?[169,191,157]:[221,205,157];
+          const grain=(n-.5)*38+(hash(x,y)-.5)*10;
+          r=base[0]+grain;g=base[1]+grain;b=base[2]+grain;
+        }
+        const i=(y*size+x)*4; img.data[i]=r;img.data[i+1]=g;img.data[i+2]=b;img.data[i+3]=255;
+      }
+      ctx.putImageData(img,0,0);
+      const tex=new THREE.CanvasTexture(canvas);
+      tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+      tex.minFilter=THREE.LinearMipmapLinearFilter; tex.magFilter=THREE.LinearFilter;
+      if(kind!=='caustic'&&kind!=='foam'&&kind!=='cloud') tex.colorSpace=THREE.SRGBColorSpace;
+      return tex;
+    }
+    const textures={ sand:makeTexture('sand'), seabed:makeTexture('seabed'), grass:makeTexture('grass'), caustic:makeTexture('caustic'), foam:makeTexture('foam'), cloud:makeTexture('cloud') };
+
+    // === 场景、渲染器、镜头与后期 ===
+    const scene=new THREE.Scene();
+    scene.fog=new THREE.FogExp2(0x9edee0,.0026);
+    const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,600);
+    const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.45:1.8));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.08;
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    document.body.prepend(renderer.domElement);
+    const composer=new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene,camera));
+    const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.16,.55,.82);
+    composer.addPass(bloom); composer.addPass(new OutputPass());
+    const hemi=new THREE.HemisphereLight(0xc9f5ff,0x547557,2.0); scene.add(hemi);
+    const sun=new THREE.DirectionalLight(0xfff3d6,3.0); sun.position.set(-45,70,25); scene.add(sun);
+    sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+    Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:180});
+    sun.shadow.bias=-.0006;
+
+    const clock=new THREE.Clock();
+    const causticMaterials=[];
+    let causticStrength=.7;
+    function injectCaustics(material,sway=false) {
+      material.onBeforeCompile=(shader)=>{
+        shader.uniforms.uTime={value:0}; shader.uniforms.uCaustic={value:textures.caustic}; shader.uniforms.uCausticStrength={value:causticStrength};
+        shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaWorld; uniform float uTime;');
+        let begin='#include <begin_vertex>';
+        if(sway) begin+=`\n#ifdef USE_INSTANCING\nfloat seaPhase=instanceMatrix[3].x*.37+instanceMatrix[3].z*.29;\ntransformed.x+=sin(uTime*1.55+seaPhase+position.y)*.10*max(position.y,0.0);\n#endif`;
+        shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',begin);
+        shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>\nvec4 seaWorld=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nseaWorld=instanceMatrix*seaWorld;\n#endif\nvSeaWorld=(modelMatrix*seaWorld).xyz;`);
+        shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaWorld; uniform float uTime; uniform sampler2D uCaustic; uniform float uCausticStrength;');
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec2 cuv=vSeaWorld.xz*.075;
+          float c1=texture2D(uCaustic,cuv+vec2(uTime*.018,uTime*.011)).r;
+          float c2=texture2D(uCaustic,cuv*1.37+vec2(-uTime*.013,uTime*.017)).r;
+          float caustic=min(c1,c2)*smoothstep(-7.5,-.15,vSeaWorld.y)*(1.0-smoothstep(-.1,.35,vSeaWorld.y));
+          outgoingLight+=diffuseColor.rgb*caustic*uCausticStrength*1.65;
+          #include <opaque_fragment>`);
+        material.userData.shader=shader;
+      };
+      material.customProgramCacheKey=()=>`sea-caustic-${sway}`;
+      causticMaterials.push(material); return material;
+    }
+    function material(color,underwater=false,extra={}) {
+      const m=new THREE.MeshStandardMaterial({color,roughness:.84,metalness:0,flatShading:true,...extra});
+      if(underwater) injectCaustics(m); return m;
+    }
+    function mesh(geo,mat,parent=scene) { const m=new THREE.Mesh(geo,mat); m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; }
+
+    // === 海底高度场：4 座岛、浅滩沙丘、6 片珊瑚礁 ===
+    const WORLD=180;
+    const islands=[
+      {x:-25,z:-15,r:18,h:5.4,name:'椰风屿'},
+      {x:34,z:23,r:11,h:4.3,name:'灯塔屿'},
+      {x:-7,z:47,r:9,h:3.6,name:'北星沙洲'},
+      {x:-47,z:39,r:8,h:3.2,name:'晚风岛'}
+    ];
+    const reefs=[
+      {x:-14,z:-48,r:11,name:'玻璃珊瑚海'}, {x:18,z:-34,r:9,name:'蓝洞礁'},
+      {x:43,z:-9,r:8,name:'金枪鱼洄游带'}, {x:-58,z:12,r:8,name:'海葵花园'},
+      {x:14,z:40,r:9,name:'月光浅礁'}, {x:-28,z:58,r:8,name:'北境彩礁'}
+    ];
+    function heightAt(x,z) {
+      let h=-9.2+(fbm(x*.035,z*.035)-.5)*1.8;
+      for(const island of islands) {
+        // 把岛缘与浅滩的半径按角度揉一下，避免出现完美的同心圆环。
+        const ang=Math.atan2(z-island.z,x-island.x);
+        const wob=1+.13*(Math.sin(ang*3+island.x*.31)+.55*Math.sin(ang*5-island.z*.22)+.35*Math.sin(ang*8+1.7));
+        const d=Math.hypot(x-island.x,z-island.z)/island.r*wob;
+        // 浅滩的绝对宽度封顶 30 米：大岛的缓坡不至于把整片海都吃掉，
+        // 也保证邻近的礁丘还能露出水面。
+        const shelfEnd=1+Math.min(island.r*2.15,24)/island.r;
+        let v=-99;
+        if(d<1) {
+          // 岛体本身：中央略平，向外自然落成沙滩。
+          v=.12+island.h*Math.pow(1-d,1.65);
+          v+=(fbm(x*.19,z*.19)-.5)*.48;
+          // 主岛顶部削出一块缓平台，木屋才站得住，而不是骑在圆顶上。
+          if(island===islands[0]){
+            const k=smoothstep(.26,.52,d);
+            v=lerp(Math.min(v,3.38),v,k);
+          }
+        } else if(d<shelfEnd) {
+          // 用连续缓坡代替原来的台地断崖。
+          const t=smoothstep(1,shelfEnd,d);
+          v=lerp(.08,-8.95,Math.pow(t,.82));
+          v+=(fbm(x*.12,z*.12)-.5)*.95*(1-t*.72);
+        }
+        h=Math.max(h,v);
+      }
+      for(const reef of reefs) {
+        // 礁丘也带一点角向起伏，避免深海里出现正圆的浅色圆盘。
+        const rang=Math.atan2(z-reef.z,x-reef.x);
+        const rwob=1+.16*(Math.sin(rang*4+reef.x*.27)+.5*Math.sin(rang*7-reef.z*.19));
+        const d=Math.hypot(x-reef.x,z-reef.z)/reef.r*rwob;
+        if(d<2.6) {
+          // 珊瑚礁是一整片没入水下的缓丘，顶部仍保持数米水深，不再制造孤立的浅海圆盘。
+          const core=1-smoothstep(0,2.6,d),v=lerp(-8.95,-4.9,Math.pow(core,1.25))+(fbm(x*.24,z*.24)-.5)*.56*core;
+          h=Math.max(h,v);
+        }
+      }
+      return h;
+    }
+    function depthAt(x,z) { return -heightAt(x,z); }
+    const terrainGeo=new THREE.PlaneGeometry(WORLD,WORLD,160,160); terrainGeo.rotateX(-Math.PI/2);
+    const tp=terrainGeo.getAttribute('position'), colors=new Float32Array(tp.count*3);
+    const cDeep=new THREE.Color(0x789c8c),cShelf=new THREE.Color(0xc4c89b),cAlgae=new THREE.Color(0x75a678),cWet=new THREE.Color(0xd8ca92),cSand=new THREE.Color(0xf2d99a),cGrass=new THREE.Color(0x72ad54);
+    for(let i=0;i<tp.count;i++) {
+      const x=tp.getX(i),z=tp.getZ(i),h=heightAt(x,z);tp.setY(i,h);
+      let c;
+      if(h<-4)c=cDeep.clone(); else if(h<-1.8)c=cDeep.clone().lerp(cShelf,smoothstep(-4,-1.8,h));
+      else if(h<-.25)c=cShelf.clone().lerp(cAlgae,smoothstep(-1.8,-.25,h)*.55);
+      else if(h<.28)c=cWet.clone(); else if(h<.62)c=cSand.clone(); else c=cSand.clone().lerp(cGrass,smoothstep(.62,1.32,h));
+      const shade=.91+noise(x*.7,z*.7)*.16;c.multiplyScalar(shade);c.toArray(colors,i*3);
+    }
+    terrainGeo.setAttribute('color',new THREE.BufferAttribute(colors,3));terrainGeo.computeVertexNormals();
+    const terrainMat=material(0xffffff,true,{vertexColors:true});
+    const terrainCompile=terrainMat.onBeforeCompile;
+    terrainMat.onBeforeCompile=(shader)=>{
+      terrainCompile(shader);
+      shader.uniforms.uSand={value:textures.sand};shader.uniforms.uSeabed={value:textures.seabed};shader.uniforms.uGrass={value:textures.grass};
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uSand; uniform sampler2D uSeabed; uniform sampler2D uGrass;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        vec2 tuv=vSeaWorld.xz*.10;
+        vec3 sandTex=texture2D(uSand,tuv).rgb;
+        vec3 seaTex=texture2D(uSeabed,tuv*.83).rgb;
+        vec3 grassTex=texture2D(uGrass,tuv*1.2).rgb;
+        float gw=smoothstep(.5,1.25,vSeaWorld.y);
+        float sw=1.0-smoothstep(-2.2,-.15,vSeaWorld.y);
+        vec3 detail=mix(sandTex,grassTex,gw); detail=mix(detail,seaTex,sw);
+        diffuseColor.rgb*=detail*1.17;`);
+    };
+    terrainMat.customProgramCacheKey=()=> 'terrain-caustic-textures';
+    const terrain=mesh(terrainGeo,terrainMat);terrain.castShadow=false;
+
+    // 高度贴图同时供着色器与寻路使用，颜色值编码 -12 到 8 米。
+    const HEIGHT_SIZE=256,heightData=new Uint8Array(HEIGHT_SIZE*HEIGHT_SIZE*4);
+    for(let z=0;z<HEIGHT_SIZE;z++)for(let x=0;x<HEIGHT_SIZE;x++){
+      const h=heightAt((x/(HEIGHT_SIZE-1)-.5)*WORLD,(z/(HEIGHT_SIZE-1)-.5)*WORLD);
+      const i=(z*HEIGHT_SIZE+x)*4;heightData[i]=clamp((h+12)/20,0,1)*255;heightData[i+3]=255;
+    }
+    const heightTex=new THREE.DataTexture(heightData,HEIGHT_SIZE,HEIGHT_SIZE,THREE.RGBAFormat);
+    heightTex.minFilter=heightTex.magFilter=THREE.LinearFilter;heightTex.needsUpdate=true;
+
+    // === 自写水面：深度混色、法线扰动、菲涅尔、太阳高光、岸线泡沫与海雾 ===
+    const waterUniforms={
+      uTime:{value:0},uHeight:{value:heightTex},uFoam:{value:textures.foam},uWorld:{value:WORLD},
+      uShallow:{value:new THREE.Color(0x69e6d0)},uMid:{value:new THREE.Color(0x0fa2c1)},uDeep:{value:new THREE.Color(0x034f81)},
+      uFogColor:{value:scene.fog.color},uFogDensity:{value:scene.fog.density},uSunDir:{value:new THREE.Vector3(-.4,.8,.3).normalize()},
+      uSunColor:{value:new THREE.Color(0xfff0ca)},uSkyTop:{value:new THREE.Color(0x62c5e2)},uSkyHorizon:{value:new THREE.Color(0xa4dfe0)},
+      uDay:{value:1},uSpec:{value:1}
+    };
+    const waterMat=new THREE.ShaderMaterial({
+      uniforms:waterUniforms,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      vertexShader:`
+        uniform float uTime; varying vec3 vWorld; varying vec3 vView;
+        void main(){
+          vec3 p=position;
+          // 三组不同方向的波峰，避免规则的棋盘状水面。
+          p.y+=sin(p.x*.22+uTime*.75)*.042;
+          p.y+=sin(p.z*.31-uTime*.62)*.032;
+          p.y+=sin((p.x+p.z)*.47+uTime*1.18)*.018;
+          vec4 w=modelMatrix*vec4(p,1.0);vWorld=w.xyz;
+          vec4 mv=viewMatrix*w;vView=-mv.xyz;gl_Position=projectionMatrix*mv;
+        }`,
+      fragmentShader:`
+        uniform float uTime,uWorld,uFogDensity,uDay,uSpec;
+        uniform sampler2D uHeight,uFoam;
+        uniform vec3 uShallow,uMid,uDeep,uFogColor,uSunDir,uSunColor,uSkyTop,uSkyHorizon;
+        varying vec3 vWorld,vView;
+        void main(){
+          vec2 huv=vWorld.xz/uWorld+.5;
+          float floorH=texture2D(uHeight,huv).r*20.0-12.0;
+          float depth=max(0.0,-floorH);
+          vec3 col=mix(uShallow,uMid,smoothstep(.28,2.6,depth));
+          col=mix(col,uDeep,smoothstep(2.2,6.2,depth));
+
+          // 两组错相的小波 + 一张低频噪声图，法线不再只有四道方向明显的正弦。
+          float wx=sin(vWorld.x*.43+uTime*1.12)+.55*sin(vWorld.z*.81-uTime*.93)+.28*sin((vWorld.x-vWorld.z)*1.71+uTime*1.7);
+          float wz=cos(vWorld.z*.36-uTime*.84)+.48*cos(vWorld.x*.74+uTime*1.06)+.24*cos((vWorld.x+vWorld.z)*1.56-uTime*1.5);
+          float micro=texture2D(uFoam,vWorld.xz*.085+vec2(uTime*.017,-uTime*.013)).r;
+          vec2 grad=vec2(wx*.052,wz*.052)+(vec2(micro,texture2D(uFoam,vWorld.xz*.13-uTime*.013).g)-.5)*.07;
+          vec3 N=normalize(vec3(grad.x,1.0,grad.y));
+          // 视线必须在世界空间里算：vView 是视图空间向量，与 N 点乘会得到恒定 0，
+          // 那样菲涅耳会一直顶到 0.4，整片海面就被天空色糊白了。
+          vec3 V=normalize(cameraPosition-vWorld);vec3 L=normalize(uSunDir);
+          float NdV=max(dot(N,V),0.0);
+          float fres=.02+.38*pow(1.0-NdV,5.0);
+          vec3 R=reflect(-V,N);
+          vec3 skyRef=mix(uSkyHorizon,uSkyTop,smoothstep(.02,.72,R.y));
+          skyRef+=vec3((micro-.5)*.14);
+          vec3 H=normalize(L+V);
+          float NdH=max(dot(N,H),0.0);
+          // 借鉴参考作品的三层高光：宽光晕、亮碎光、极锐的太阳针尖。
+          // 俯视时太阳与镜头几乎同向，若不限制，整片海面会被高光刷白，因此针尖只落在噪声峰值上。
+          float glitter=micro*.55+texture2D(uFoam,vWorld.xz*.29+vec2(uTime*.031,uTime*.024)).r*.45;
+          float spec=(pow(NdH,26.0)*.014+pow(NdH,300.0)*.03)*uSpec;
+          spec+=pow(NdH,2600.0)*smoothstep(.52,1.0,glitter)*.9*uSpec;
+
+          float foamTex=texture2D(uFoam,vWorld.xz*.105+vec2(uTime*.014,-uTime*.02)).r;
+          float foamTex2=texture2D(uFoam,vWorld.xz*.21-vec2(uTime*.009,uTime*.015)).g;
+          float shore=(1.0-smoothstep(.03,.58,depth))*smoothstep(.0,.1,depth+.08);
+          float bands=sin(depth*11.5-uTime*2.15+sin(vWorld.x*.22+vWorld.z*.17)*1.1);
+          float waveLine=smoothstep(.82,.99,bands)*(1.0-smoothstep(.22,1.15,depth));
+          float second=smoothstep(.91,.997,sin(depth*19.0-uTime*3.1+vWorld.x*.17-vWorld.z*.11))*(1.0-smoothstep(.12,.62,depth));
+          float foam=clamp(shore*(.5+foamTex*.68)+waveLine*(.24+foamTex2*.8)+second*foamTex*.34,0.0,1.0);
+
+          col=mix(col,skyRef,clamp(fres,0.0,.5));
+          col+=uSunColor*spec;
+          col*=1.0+.025*sin(vWorld.x*.19+vWorld.z*.17+uTime*.5)*(1.0-smoothstep(2.0,7.0,depth));
+          col=mix(col,vec3(.95,1.0,.97),foam*.88);
+          float alpha=mix(.46,.96,smoothstep(.16,3.9,depth));alpha=max(alpha,foam*.94);
+          float dist=length(cameraPosition-vWorld);float fog=1.0-exp(-uFogDensity*uFogDensity*dist*dist);
+          col=mix(col,uFogColor,clamp(fog,0.0,1.0));
+          gl_FragColor=vec4(col,alpha);
+        }`
+    });
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD,150,150).rotateX(-Math.PI/2),waterMat);
+    water.position.y=.02;water.renderOrder=4;scene.add(water);
+
+    // === 天空球、海平线与星野 ===
+    const skyUniforms={uTop:{value:new THREE.Color(0x66c6e0)},uHorizon:{value:scene.fog.color},uNight:{value:0},uTime:{value:0}};
+    const sky=new THREE.Mesh(new THREE.SphereGeometry(360,32,18),new THREE.ShaderMaterial({
+      side:THREE.BackSide,depthWrite:false,uniforms:skyUniforms,
+      vertexShader:'varying vec3 vDir; void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:`uniform vec3 uTop,uHorizon;uniform float uNight,uTime;varying vec3 vDir;
+        float hashSky(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+        void main(){float h=smoothstep(-.05,.65,vDir.y);vec3 col=mix(uHorizon,uTop,h);
+          vec3 cell=floor(vDir*420.0);float star=step(.9965,hashSky(cell))*smoothstep(.02,.35,vDir.y)*uNight;
+          star*=.55+.45*sin(uTime*1.7+hashSky(cell)*20.0);col+=star*vec3(.85,.93,1.0);
+          gl_FragColor=vec4(col,1.0);}`
+    }));sky.frustumCulled=false;scene.add(sky);
+
+    // === 岛上植被、礁石、木屋、栈桥与灯塔 ===
+    const windLeaves=[],nightLights=[],lampMaterials=[];
+    const trunkMat=material(0x9a6a3e),leafMats=[material(0x3d9b53),material(0x58ad55),material(0x78b94f)],rockMat=material(0x82938a);
+    function palm(x,z,s=1) {
+      const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.scale.setScalar(s);scene.add(g);
+      const lean=range(-.4,.4),segs=[];
+      // 树干五节合成一个网格，省下每个椰树 4 个 draw call。
+      for(let i=0;i<5;i++){const sg=new THREE.CylinderGeometry(.16-i*.012,.22-i*.012,1.12,6);
+        sg.applyMatrix4(new THREE.Matrix4().makeRotationZ(-lean*.12).setPosition(lean*i*.13,.53+i*.99,0));segs.push(sg);}
+      mesh(mergeGeometries(segs),trunkMat,g);
+      const crown=new THREE.Group();crown.position.set(lean*.58,5.15,0);g.add(crown);
+      for(let j=0;j<8;j++){
+        const geo=new THREE.BufferGeometry();
+        const pos=[],idx=[];for(let k=0;k<=4;k++){const z0=k*.68,w=Math.sin((k+.35)/4.7*Math.PI)*.55;pos.push(-w,-.12*k,z0,w,-.12*k,z0);if(k<4){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}}
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+        const pivot=new THREE.Group();pivot.rotation.y=j/8*TAU+range(-.12,.12);pivot.rotation.x=range(-.32,.02);crown.add(pivot);
+        const frond=mesh(geo,leafMats[j%3],pivot);frond.material.side=THREE.DoubleSide;windLeaves.push({pivot,base:pivot.rotation.z,phase:rand()*TAU});
+      }
+      const nuts=[];for(let j=0;j<3;j++){const ngeo=new THREE.DodecahedronGeometry(.18,0);ngeo.translate(range(-.3,.3),-.2,range(-.3,.3));nuts.push(ngeo);}
+      mesh(mergeGeometries(nuts),material(0x8a6840),crown);
+    }
+    const bushGeo=new THREE.DodecahedronGeometry(.65,0),flowerGeo=new THREE.OctahedronGeometry(.12,0),rockGeo=new THREE.DodecahedronGeometry(1,0);
+    const bushMats=[material(0x4e9f52),material(0x78ae4d)],flowerMats=[material(0xffe8a3),material(0xffa9a0),material(0xe8c5ff)];
+    for(const island of islands) {
+      // 椰林绕开木屋与灯塔的占地，种在岛腰一圈，别把建筑围死。
+      const keep=island===islands[1]?4.9:(island===islands[0]?7.6:island.r*.3),cols=island.r>14?9:(island.r>10?7:4);
+      for(let i=0;i<cols;i++){const a=i/cols*TAU+range(-.45,.45),d=range(keep,island.r*.62);palm(island.x+Math.cos(a)*d,island.z+Math.sin(a)*d,island===islands[0]?range(1.16,1.58):range(.75,1.12));}
+      for(let i=0;i<(island.r>14?24:18);i++){const a=rand()*TAU,d=range(keep*.8,island.r*.7),x=island.x+Math.cos(a)*d,z=island.z+Math.sin(a)*d,y=heightAt(x,z);if(y<.5)continue;
+        if(i%3===0){const f=mesh(flowerGeo,flowerMats[i%3]);f.position.set(x,y+.35,z);}
+        else{const b=mesh(bushGeo,bushMats[i%2]);b.position.set(x,y+.35,z);b.scale.set(range(.55,1),range(.5,.9),range(.55,1));}
+      }
+      for(let i=0;i<5;i++){const a=rand()*TAU,d=range(island.r*.55,island.r*.9),x=island.x+Math.cos(a)*d,z=island.z+Math.sin(a)*d;const r=mesh(rockGeo,rockMat);r.position.set(x,heightAt(x,z)+.2,z);r.scale.set(range(.3,.9),range(.3,.7),range(.4,1));r.rotation.set(rand(),rand(),rand());}
+    }
+    const windowMat=material(0xffd78a,false,{emissive:0xffb84d,emissiveIntensity:0});
+    const ironMat=material(0x23373b,false,{roughness:.42,metalness:.68});
+    const stoneMat=material(0x5b6962,false,{roughness:.94});
+    const beamJointMat=material(0x3b4d4c,false,{roughness:.5,metalness:.55});
+    const postMat=material(0x725039);
+    function rodBetween(parent,a,b,r,mat=ironMat){
+      const dir=new THREE.Vector3().subVectors(b,a),rod=mesh(new THREE.CylinderGeometry(r,r,dir.length(),7),mat,parent);
+      rod.position.copy(a).add(b).multiplyScalar(.5);rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return rod;
+    }
+    function buildHouse() {
+      // S 让整栋房子等比放大；桩基按世界坐标换算，放大后照样踩得实。
+      const x=-25,z=-15,S=1.42;
+      const g=new THREE.Group();g.position.set(x,heightAt(x,z)+.34,z);g.rotation.y=.35;g.scale.setScalar(S);scene.add(g);
+      // 一层深色桩基，让房子真正“立”在坡地上，而不是陷进草地里。
+      const plinth=mesh(new THREE.BoxGeometry(5.85,.18,4.85),material(0x4d392c),g);plinth.position.y=-.06;
+      const porch=mesh(new THREE.BoxGeometry(6.15,.16,1.5),material(0xa87845),g);porch.position.set(0,-.04,2.72);
+      const footY=[];
+      for(const fx of [-2.25,2.25])for(const fz of [-1.75,1.75]){
+        const wx=x+(Math.cos(.35)*fx+Math.sin(.35)*fz)*S,wz=z+(-Math.sin(.35)*fx+Math.cos(.35)*fz)*S;
+        const bottom=clamp((heightAt(wx,wz)-g.position.y)/S,-.85,-.12);
+        const leg=mesh(new THREE.CylinderGeometry(.07,.1,-bottom+.12,7),ironMat,g);leg.position.set(fx,bottom/2-.02,fz);
+        const foot=mesh(new THREE.DodecahedronGeometry(.24,0),stoneMat,g);foot.position.set(fx,bottom+.02,fz);foot.scale.y=.55;footY.push({fx,fz,bottom});
+      }
+      for(const side of [-1,1]){
+        const a=new THREE.Vector3(-2.25,-.02,side*1.75),b=new THREE.Vector3(2.25,-.66,side*1.75);rodBetween(g,a,b,.032,beamJointMat);
+        const c=new THREE.Vector3(2.25,-.02,side*1.75),d=new THREE.Vector3(-2.25,-.66,side*1.75);rodBetween(g,c,d,.032,beamJointMat);
+      }
+      rodBetween(g,new THREE.Vector3(-2.25,-.02,-1.75),new THREE.Vector3(-2.25,-.02,1.75),.028,beamJointMat);
+      const wall=mesh(new THREE.BoxGeometry(5,3.1,4),material(0xb87945),g);wall.position.y=1.55;
+      for(const sx of [-2,0,2])for(const sz of [-1.96,1.96]){const trim=mesh(new THREE.BoxGeometry(.1,3.1,.06),material(0x875733),g);trim.position.set(sx,1.55,sz);}
+      // 双坡屋顶比原来的四棱锥更像有人住的海边木屋。
+      const roofMat=material(0x6f4937);const roofF=mesh(new THREE.BoxGeometry(5.75,.16,2.65),roofMat,g);roofF.position.set(0,3.68,1.07);roofF.rotation.x=.51;
+      const roofB=mesh(new THREE.BoxGeometry(5.75,.16,2.65),roofMat,g);roofB.position.set(0,3.68,-1.07);roofB.rotation.x=-.51;
+      const ridge=mesh(new THREE.CylinderGeometry(.1,.1,5.7,7),material(0x4c3028),g);ridge.rotation.z=Math.PI/2;ridge.position.y=4.3;
+      const gableGeo=new THREE.BufferGeometry();// 底边在墙顶、尖朝屋脊：顶点顺序写反的话两个上角会戳出屋面，像一对牛角。
+      gableGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-1.97,0,0,1.97,0,1.25,0],3));gableGeo.computeVertexNormals();
+      for(const side of [-1,1]){const gab=mesh(gableGeo,material(0xa76f43,false,{side:THREE.DoubleSide}),g);gab.position.set(side*2.5,3.1,0);}
+      const chimney=mesh(new THREE.BoxGeometry(.5,1.5,.5),stoneMat,g);chimney.position.set(-1.55,4.15,-.65);
+      const door=mesh(new THREE.BoxGeometry(1.05,1.95,.12),material(0x654632),g);door.position.set(0,.98,2.04);
+      for(const xx of [-1.45,1.45]){const w=mesh(new THREE.BoxGeometry(.9,.85,.1),windowMat,g);w.position.set(xx,1.8,2.08);}
+      // 栏杆在门口断开，别横在门前挡一道杠。
+      for(const px of [-2.65,-.86,.86,2.65]){const post=mesh(new THREE.CylinderGeometry(.055,.07,1.45,7),postMat,g);post.position.set(px,.63,2.72);}
+      rodBetween(g,new THREE.Vector3(-2.65,1.34,2.72),new THREE.Vector3(-.86,1.34,2.72),.045,postMat);
+      rodBetween(g,new THREE.Vector3(.86,1.34,2.72),new THREE.Vector3(2.65,1.34,2.72),.045,postMat);
+      for(let i=0;i<5;i++){const rx=range(-3.6,3.6),rz=range(-2.2,3.3),ry=(heightAt(x+rx*S,z+rz*S)-g.position.y)/S+.18;const rock=mesh(rockGeo,rockMat,g);rock.position.set(rx,ry,rz);rock.scale.set(range(.25,.55),range(.2,.45),range(.3,.6));rock.rotation.set(rand()*TAU,rand()*TAU,rand()*TAU);}
+      // —— 细节装饰：窗框、百叶、门套、檐口、瓦线、花箱、长凳 ——
+      // 全部用顶点色盒子零件，合并成 1 个网格，只多 1 个 draw call。
+      const D=[];
+      for(const xx of [-1.45,1.45]){
+        D.push(part(1.06,.08,.1,xx,2.27,2.1,0xf4efe2),part(1.06,.08,.1,xx,1.33,2.1,0xf4efe2));
+        D.push(part(.08,.98,.1,xx-.49,1.8,2.1,0xf4efe2),part(.08,.98,.1,xx+.49,1.8,2.1,0xf4efe2));
+        D.push(part(.05,.9,.06,xx,1.8,2.12,0xf4efe2),part(.9,.05,.06,xx,1.8,2.12,0xf4efe2));
+        D.push(part(1.22,.07,.24,xx,1.26,2.18,0x8b5a3a));
+        D.push(part(.36,.98,.06,xx-.72,1.8,2.08,0x2f7f78),part(.36,.98,.06,xx+.72,1.8,2.08,0x2f7f78));
+        D.push(part(1.0,.17,.24,xx,1.14,2.2,0x6d4a34));
+        for(let k=0;k<4;k++)D.push(part(.11,.11,.11,xx-.36+k*.24,1.27,2.22,[0xff8f7a,0xffd76b,0xf7a8d8,0xfff3c4][k],.6,.6,.3));
+      }
+      D.push(part(1.3,.1,.1,0,2.03,2.07,0xf4efe2),part(.1,2.0,.1,-.58,.98,2.07,0xf4efe2),part(.1,2.0,.1,.58,.98,2.07,0xf4efe2));
+      D.push(part(.07,.07,.09,.3,.98,2.12,0xc49a5a));
+      D.push(part(1.5,.16,.55,0,.02,2.45,0x7d8a80));
+      D.push(part(5.8,.14,.08,0,3.0,2.25,0xf4efe2),part(5.8,.14,.08,0,3.0,-2.25,0xf4efe2));
+      D.push(part(5.04,.07,.05,0,2.62,2.02,0x8a5c38),part(5.04,.07,.05,0,2.62,-2.02,0x8a5c38));
+      for(const t of [.2,.45,.7]){const z=2.22*(1-t),y=3.03+1.27*t+.1;D.push(part(5.75,.05,.07,0,y,z,0x5b3b2c,.51),part(5.75,.05,.07,0,y,-z,0x5b3b2c,-.51));}
+      D.push(part(.64,.1,.64,-1.55,4.94,-.65,0x6c7870),part(.42,.14,.42,-1.55,5.05,-.65,0x3c3f3c));
+      D.push(part(.05,.05,.16,.78,2.26,2.1,0x3b4d4c));
+      D.push(part(1.15,.07,.34,-1.95,.47,3.02,0xa87845),part(.07,.42,.3,-2.42,.23,3.02,0x725039),part(.07,.42,.3,-1.48,.23,3.02,0x725039));
+      mesh(mergeGeometries(D),material(0xffffff,false,{vertexColors:true,roughness:.82}),g);
+      const doorLamp=mesh(new THREE.BoxGeometry(.14,.2,.14),windowMat,g);doorLamp.position.set(.78,2.12,2.16);
+      const light=new THREE.PointLight(0xffbd68,0,14,2);light.position.set(0,2.2,3);g.add(light);nightLights.push(light);
+    }
+    buildHouse();
+    const pierDir=new THREE.Vector2(1,.38).normalize(),mainIsland=islands[0];
+    const pierStart=new THREE.Vector2(mainIsland.x,mainIsland.z).addScaledVector(pierDir,mainIsland.r*.9);
+    const deckMat=material(0xa87342),lampMat=material(0xffe7a3,false,{emissive:0xffc45c,emissiveIntensity:0});lampMaterials.push(lampMat);
+    for(let i=0;i<15;i++){
+      const p=pierStart.clone().addScaledVector(pierDir,i*.9);const plank=mesh(new THREE.BoxGeometry(2.5,.18,.78),deckMat);plank.position.set(p.x,.6,p.y);plank.rotation.y=-Math.atan2(pierDir.y,pierDir.x);
+      if(i%3===0)for(const side of [-1,1]){const post=mesh(new THREE.CylinderGeometry(.1,.13,2.2,6),postMat);post.position.set(p.x-pierDir.y*side*1.05,-.1,p.y+pierDir.x*side*1.05);}
+      if(i===5||i===12){const p2=p.clone();const pole=mesh(new THREE.CylinderGeometry(.055,.075,2.2,6),postMat);pole.position.set(p2.x,1.65,p2.y);const bulb=mesh(new THREE.SphereGeometry(.18,8,6),lampMat);bulb.position.set(p2.x,2.78,p2.y);const l=new THREE.PointLight(0xffc878,0,9,2);l.position.copy(bulb.position);scene.add(l);nightLights.push(l);}
+    }
+    let lighthouseBeam,lighthouseGlow;
+    const lighthouseBeams=[];
+    function buildLighthouse(){
+      const island=islands[1],g=new THREE.Group();g.position.set(island.x,heightAt(island.x,island.z),island.z);scene.add(g);
+      // 岩帽直接扣在岛顶：宽口顺着草坡收成窄顶，把整座岛的顶部盖住，
+      // 塔再靠一小圈钢架坐在岩面上，不再悬在高脚台上。
+      const capTop=.46;
+      const capH=2.05;
+      const capGeo=new THREE.CylinderGeometry(1.5,3.25,capH,10,3,true);
+      {const cp=capGeo.getAttribute('position');
+       for(let i=0;i<cp.count;i++){
+         const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),r=Math.hypot(x,z);
+         if(r<1e-3)continue;
+         const a=Math.atan2(z,x),t=clamp((y+capH/2)/capH,0,1),edge=1-t;
+         const k=1+.34*edge*(Math.sin(a*3+1.1)*.6+Math.sin(a*5.7-2.2)*.4);
+         const jx=Math.sin(a*7.3+y*4.1)*.52*edge,jz=Math.cos(a*6.1+y*3.3)*.52*edge;
+         cp.setXYZ(i,x*k+jx,y+(Math.sin(a*4.4)*.34+Math.sin(a*8.1)*.18)*edge,z*k+jz);
+       }
+       capGeo.computeVertexNormals();}
+      const rockCap=mesh(capGeo,material(0x7e8578,false,{roughness:.96}),g);rockCap.position.y=capTop-capH/2;
+      const capPlate=mesh(new THREE.CylinderGeometry(1.38,1.52,.16,12),material(0x939c8d),g);capPlate.position.y=capTop;
+      for(let i=0;i<14;i++){
+        const a=i/14*TAU+range(-.22,.22),d=range(2.2,3.9),r=mesh(rockGeo,i%4?rockMat:stoneMat,g);
+        const gh=heightAt(island.x+Math.cos(a)*d,island.z+Math.sin(a)*d)-g.position.y;
+        r.position.set(Math.cos(a)*d,gh+range(-.14,.2),Math.sin(a)*d);
+        r.scale.set(range(.42,.95),range(.3,.58),range(.46,1));r.rotation.set(rand()*TAU,rand()*TAU,rand()*TAU);
+      }
+      const deckY=1.2,legs=[];
+      for(let i=0;i<5;i++){
+        const a=i/5*TAU+Math.PI/5;
+        const pa=new THREE.Vector3(Math.cos(a)*1.44,capTop-.03,Math.sin(a)*1.44),pb=new THREE.Vector3(Math.cos(a)*.98,deckY,Math.sin(a)*.98);
+        rodBetween(g,pa,pb,.06,ironMat);legs.push({pa,pb});
+      }
+      for(let i=0;i<5;i++){
+        const n=legs[(i+1)%5],p=legs[i];
+        rodBetween(g,p.pa.clone().lerp(p.pb,.16),n.pa.clone().lerp(n.pb,.8),.026,beamJointMat);
+        rodBetween(g,n.pa.clone().lerp(n.pb,.16),p.pa.clone().lerp(p.pb,.8),.026,beamJointMat);
+        // 斜撑中段的水平箍，走近看才算得上一副钢架。
+        rodBetween(g,p.pa.clone().lerp(p.pb,.5),n.pa.clone().lerp(n.pb,.5),.022,beamJointMat);
+      }
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.24,.05,6,20),ironMat);ring.rotation.x=Math.PI/2;ring.position.y=deckY-.04;g.add(ring);
+      const plate=mesh(new THREE.CylinderGeometry(1.32,1.2,.18,14),material(0x3d5457,false,{roughness:.5,metalness:.5}),g);plate.position.y=deckY+.05;
+      const tower=new THREE.Group();tower.position.y=deckY+.14;g.add(tower);
+      for(let i=0;i<5;i++){const seg=mesh(new THREE.CylinderGeometry(.75-i*.055,.92-i*.055,1.35,12),material(i%2?0xf4eee0:0xd9564d),tower);seg.position.y=.68+i*1.32;}
+      const deck=mesh(new THREE.CylinderGeometry(1.14,1.14,.18,12),material(0x475d61),tower);deck.position.y=7.1;
+      for(let i=0;i<12;i++){const a=i/12*TAU;rodBetween(tower,new THREE.Vector3(Math.cos(a)*1.05,7.18,Math.sin(a)*1.05),new THREE.Vector3(Math.cos(a)*1.05,7.85,Math.sin(a)*1.05),.018,ironMat);}
+      const railing=new THREE.Mesh(new THREE.TorusGeometry(1.05,.026,5,24),ironMat);railing.rotation.x=Math.PI/2;railing.position.y=7.85;tower.add(railing);
+      const lamp=mesh(new THREE.CylinderGeometry(.54,.54,.85,10),lampMat,tower);lamp.position.y=7.62;
+      const cap=mesh(new THREE.ConeGeometry(.95,.65,10),material(0xd9564d),tower);cap.position.y=8.35;
+      tower.add(rodBetween(tower,new THREE.Vector3(0,8.1,.5),new THREE.Vector3(0,8.75,.5),.022,ironMat));
+      lighthouseBeam=new THREE.Group();lighthouseBeam.position.y=7.62;tower.add(lighthouseBeam);
+      const beamMaterial=(strength)=>new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+        uniforms:{uNight:{value:0},uStrength:{value:strength},uColor:{value:new THREE.Color(0xffe7b7)}},
+        vertexShader:`varying vec2 vUv;varying vec3 vN;varying vec3 vV;
+          void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`,
+        fragmentShader:`uniform float uNight,uStrength;uniform vec3 uColor;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
+          void main(){
+            float along=1.0-vUv.y;                                  // 0 = 灯口，1 = 光锥末端
+            float fade=1.0-smoothstep(.06,.99,along);               // 越远越淡
+            float core=pow(max(vUv.y,0.0),1.6);                     // 灯口最亮
+            // 正对镜头的锥面最亮，掠射角处淡出，光锥边缘就不会留下硬轮廓。
+            float facing=abs(dot(normalize(vN),normalize(vV)));
+            float soft=mix(.05,1.0,pow(facing,1.25));
+            float a=(.03+core*.3)*fade*soft*uNight*uStrength;
+            gl_FragColor=vec4(uColor,a);}`
+      });
+      const mkBeam=(radius,length,strength)=>{
+        const geo=new THREE.CylinderGeometry(0,radius,length,32,1,true);geo.rotateZ(Math.PI/2);geo.translate(length/2,0,0);
+        const mat=beamMaterial(strength),m=new THREE.Mesh(geo,mat);m.renderOrder=2;m.frustumCulled=false;lighthouseBeam.add(m);lighthouseBeams.push(mat);return m;
+      };
+      mkBeam(10.4,76,.95);mkBeam(4.2,66,1.55);
+      // 灯芯周围的柔光，让远处也先看到一盏亮点。
+      const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;
+      const gc=glowCanvas.getContext('2d'),grad=gc.createRadialGradient(64,64,0,64,64,64);
+      grad.addColorStop(0,'rgba(255,244,190,1)');grad.addColorStop(.18,'rgba(255,226,142,.72)');grad.addColorStop(1,'rgba(255,194,92,0)');
+      gc.fillStyle=grad;gc.fillRect(0,0,128,128);
+      const glowTex=new THREE.CanvasTexture(glowCanvas);glowTex.colorSpace=THREE.SRGBColorSpace;
+      lighthouseGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffedb0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+      lighthouseGlow.scale.set(5.5,5.5,1);lighthouseGlow.position.y=7.62;tower.add(lighthouseGlow);
+      const light=new THREE.PointLight(0xffd78a,0,38,2);light.position.y=7.62;tower.add(light);nightLights.push(light);
+    }
+    buildLighthouse();
+
+    // === 几千个实例化珊瑚、海葵和海草 ===
+    function transformed(geo,pos,rot,scale){const g=geo.clone();const m=new THREE.Matrix4().compose(new THREE.Vector3(...pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),new THREE.Vector3(...scale));return g.applyMatrix4(m);}
+    const coralGeo=mergeGeometries([
+      transformed(new THREE.CylinderGeometry(.08,.16,1.25,5),[0,.6,0],[0,0,0],[1,1,1]),
+      transformed(new THREE.CylinderGeometry(.055,.1,.8,5),[.2,1.05,0],[0,0,-.55],[1,1,1]),
+      transformed(new THREE.CylinderGeometry(.05,.09,.7,5),[-.18,.85,.06],[.2,0,.65],[1,1,1])
+    ]);
+    const anemoneGeo=mergeGeometries([
+      transformed(new THREE.SphereGeometry(.3,7,5),[0,.2,0],[0,0,0],[1,.7,1]),
+      ...Array.from({length:7},(_,i)=>transformed(new THREE.ConeGeometry(.07,.65,5),[Math.cos(i/7*TAU)*.22,.62,Math.sin(i/7*TAU)*.22],[Math.sin(i/7*TAU)*.25,0,Math.cos(i/7*TAU)*.25],[1,1,1]))
+    ]);
+    const grassGeo=new THREE.BufferGeometry();grassGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.09,0,0,.09,0,0,.03,1.25,0],3));grassGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,.5,1],2));grassGeo.computeVertexNormals();
+    const coralPalette=[0xff786f,0xffae69,0xd480d8,0x69cbb5,0xf4d167,0x6db6d9];
+    function makeReefInstances(geo,count,palette,sway=false){
+      const m=material(0xffffff,true,{vertexColors:true,side:THREE.DoubleSide});if(sway){const old=m.onBeforeCompile;m.onBeforeCompile=(s)=>old(s);} // 保持独立程序缓存
+      const im=new THREE.InstancedMesh(whiteColors(geo),m,count);im.castShadow=false;im.receiveShadow=true;
+      const dummy=new THREE.Object3D();let placed=0,tries=0;
+      while(placed<count&&tries<count*30){tries++;const reef=reefs[Math.floor(rand()*reefs.length)];const a=rand()*TAU,d=Math.sqrt(rand())*reef.r*1.05,x=reef.x+Math.cos(a)*d,z=reef.z+Math.sin(a)*d,y=heightAt(x,z),dep=-y;if(dep<.8||dep>5.7)continue;
+        dummy.position.set(x,y+.03,z);dummy.rotation.set(0,rand()*TAU,0);const s=range(.42,1.25);dummy.scale.set(s,range(.55,1.35)*s,s);dummy.updateMatrix();im.setMatrixAt(placed,dummy.matrix);im.setColorAt(placed,new THREE.Color(palette[Math.floor(rand()*palette.length)]));placed++;
+      }
+      im.count=placed;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;scene.add(im);return im;
+    }
+    makeReefInstances(coralGeo,1100,coralPalette);
+    makeReefInstances(anemoneGeo,750,[0xff8bb5,0xca88e8,0xffbc72,0x7ed6bd]);
+    const seaGrassMat=material(0xffffff,true,{vertexColors:true,side:THREE.DoubleSide});injectCaustics;
+    // 海草单独注入摆动 + 焦散。
+    seaGrassMat.onBeforeCompile=(shader)=>{
+      shader.uniforms.uTime={value:0};shader.uniforms.uCaustic={value:textures.caustic};shader.uniforms.uCausticStrength={value:causticStrength};
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaWorld;uniform float uTime;');
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.3+instanceMatrix[3].z*.4;transformed.x+=sin(uTime*1.6+ph)*position.y*.12;\n#endif`);
+      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>\nvec4 seaWorld=instanceMatrix*vec4(transformed,1.0);vSeaWorld=(modelMatrix*seaWorld).xyz;`);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaWorld;uniform float uTime;uniform sampler2D uCaustic;uniform float uCausticStrength;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`vec2 cuv=vSeaWorld.xz*.075;float c1=texture2D(uCaustic,cuv+uTime*.015).r;float c2=texture2D(uCaustic,cuv*1.31-uTime*.012).r;float ca=min(c1,c2)*smoothstep(-7.5,-.15,vSeaWorld.y);outgoingLight+=diffuseColor.rgb*ca*uCausticStrength*1.5;\n#include <opaque_fragment>`);
+      seaGrassMat.userData.shader=shader;
+    };seaGrassMat.customProgramCacheKey=()=> 'sea-grass';causticMaterials.push(seaGrassMat);
+    const grassCount=1450,grassIM=new THREE.InstancedMesh(whiteColors(grassGeo),seaGrassMat,grassCount);const gd=new THREE.Object3D();let gi=0,gt=0;
+    while(gi<grassCount&&gt<grassCount*30){gt++;const reef=reefs[Math.floor(rand()*reefs.length)];const a=rand()*TAU,d=Math.sqrt(rand())*reef.r*1.25,x=reef.x+Math.cos(a)*d,z=reef.z+Math.sin(a)*d,y=heightAt(x,z);if(-y<.7||-y>5.5)continue;gd.position.set(x,y,z);gd.rotation.set(0,rand()*TAU,0);const s=range(.5,1.3);gd.scale.set(s,s,s);gd.updateMatrix();grassIM.setMatrixAt(gi,gd.matrix);grassIM.setColorAt(gi,new THREE.Color().setHSL(range(.32,.46),range(.38,.65),range(.3,.5)));gi++;}
+    grassIM.count=gi;grassIM.instanceMatrix.needsUpdate=true;grassIM.instanceColor.needsUpdate=true;grassIM.castShadow=false;scene.add(grassIM);
+
+    // === 20 群低多边形鱼：鱼鳍、行波摆尾与逐鱼避船 ===
+    // 参考作品用“从头部传向尾部、越靠尾越大的行波”来游动；这里把同一原理放进实例化顶点着色器，
+    // 因此 240 条鱼仍然只有 1 个 draw call，却能各自摆尾。
+    function buildFishGeometry(){
+      const pos=[],color=[];
+      const tri=(a,b,c,ca,cb=ca,cc=ca)=>{pos.push(...a,...b,...c);color.push(...ca,...cb,...cc);};
+      const shade=(a,x)=>{const top=clamp((Math.sin(a)+1)*.5,0,1),s=lerp(1.14,.72,top)*(.95+.05*Math.sin(x*16));return [s*.97,s,s*1.04];};
+      const S=8,stations=[[-.82,.04,.07],[-.62,.085,.19],[-.34,.115,.29],[-.02,.13,.35],[.3,.12,.32],[.56,.095,.22],[.74,.05,.105]];
+      const rings=stations.map(([x,rx,ry])=>Array.from({length:S},(_,j)=>{const a=j/S*TAU;return{x,y:Math.sin(a)*ry,z:Math.cos(a)*rx,a};}));
+      for(let r=0;r<rings.length-1;r++)for(let j=0;j<S;j++){
+        const a=rings[r][j],b=rings[r][(j+1)%S],c=rings[r+1][j],d=rings[r+1][(j+1)%S];
+        tri([a.x,a.y,a.z],[c.x,c.y,c.z],[b.x,b.y,b.z],shade(a.a,a.x),shade(c.a,c.x),shade(b.a,b.x));
+        tri([b.x,b.y,b.z],[c.x,c.y,c.z],[d.x,d.y,d.z],shade(b.a,b.x),shade(c.a,c.x),shade(d.a,d.x));
+      }
+      const nose=[.93,0,0],tail=[-.9,0,0];
+      rings[rings.length-1].forEach((a,j)=>{const b=rings[rings.length-1][(j+1)%S];tri([a.x,a.y,a.z],nose,[b.x,b.y,b.z],[1.04,1.04,1.04]);});
+      rings[0].forEach((a,j)=>{const b=rings[0][(j+1)%S];tri([a.x,a.y,a.z],tail,[b.x,b.y,b.z],[.72,.77,.83]);});
+      // 分叉尾鳍、背鳍、臀鳍与胸鳍。
+      const fin=[.89,.93,.97],finDark=[.72,.79,.86];
+      tri([-.79,.045,0],[-1.38,.46,0],[-1.02,.015,0],fin);
+      tri([-.79,-.045,0],[-1.38,-.46,0],[-1.02,-.015,0],fin);
+      tri([.31,.29,0],[-.1,.3,0],[-.22,.69,0],finDark);
+      tri([.31,.29,0],[-.22,.69,0],[-.44,.29,0],fin);
+      tri([-.08,-.29,0],[-.52,-.29,0],[-.41,-.49,0],finDark);
+      for(const side of [-1,1]){
+        tri([.3,-.02,side*.105],[-.28,-.3,side*.47],[.08,-.08,side*.29],fin);
+        tri([.3,-.02,side*.105],[.08,-.08,side*.29],[.43,-.13,side*.18],finDark);
+        // 眼睛：直接烘进同一份几何，避免额外 draw call。
+        const ex=.58,ey=.075,ez=side*.105,rr=.038;
+        tri([ex-rr,ey,ez],[ex,ey+rr,ez+side*.014],[ex+rr,ey,ez],[.025,.045,.055]);
+        tri([ex-rr,ey,ez],[ex,ey-rr,ez+side*.014],[ex+rr,ey,ez],[.025,.045,.055]);
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(color,3));geo.computeVertexNormals();return geo;
+    }
+    const schoolCount=20,fishPerSchool=12,fishTotal=schoolCount*fishPerSchool;
+    const fishGeo=buildFishGeometry();
+    const fishPhase=new Float32Array(fishTotal),fishSwim=new Float32Array(fishTotal);
+    fishGeo.setAttribute('aPhase',new THREE.InstancedBufferAttribute(fishPhase,1));
+    fishGeo.setAttribute('aSwim',new THREE.InstancedBufferAttribute(fishSwim,1));
+    const fishMat=material(0xffffff,true,{vertexColors:true,side:THREE.DoubleSide,roughness:.28,metalness:.16});
+    const fishCausticCompile=fishMat.onBeforeCompile;
+    fishMat.onBeforeCompile=(shader)=>{
+      fishCausticCompile(shader);shader.uniforms.uFishTime={value:0};
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uFishTime; attribute float aPhase; attribute float aSwim;');
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        float tailW=pow(clamp((.52-position.x)/1.35,0.0,1.0),1.55);
+        float wave=sin(uFishTime*(4.3+aSwim*1.7)+aPhase-position.x*4.8);
+        transformed.z+=wave*tailW*(.13+aSwim*.085);
+        transformed.y+=cos(uFishTime*(4.3+aSwim*1.7)+aPhase-position.x*3.9)*.026*tailW;
+      `);
+      // 水下的鱼保留一点自身色光，避免被深水透明度压成灰黑剪影。
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*.065;\n#include <opaque_fragment>`);
+      fishMat.userData.swimShader=shader;
+    };
+    fishMat.customProgramCacheKey=()=> 'fish-swim-caustic-v2';
+    const fishIM=new THREE.InstancedMesh(fishGeo,fishMat,fishTotal);fishIM.castShadow=false;fishIM.receiveShadow=false;scene.add(fishIM);
+    const fishThemes=[[0xffc654,0xffa45d,0xffd986],[0x58bce9,0x3f94dd,0x8be4ef],[0xff806f,0xffa292,0xef6d63],[0x68d2b1,0x9ce3c9,0x4eb699],[0xbcd1e0,0xe1ebf3,0x91b4ca]];
+    const schools=[],fishStates=[];
+    for(let i=0;i<schoolCount;i++){
+      const home=reefs[i%reefs.length],center=new THREE.Vector2(home.x+range(-3.5,3.5),home.z+range(-3.5,3.5));
+      const theme=fishThemes[i%fishThemes.length],school={home:new THREE.Vector2(home.x,home.z),center,heading:rand()*TAU,speed:range(.55,.95),currentSpeed:.5,phase:rand()*TAU,turn:0,scatter:0,fish:[]};
+      const edge=rand()*TAU,edgeR=home.r*range(.7,1.1);center.set(home.x+Math.cos(edge)*edgeR,home.z+Math.sin(edge)*edgeR);
+      for(let j=0;j<fishPerSchool;j++){
+        const f={px:center.x+range(-2.4,2.4),pz:center.y+range(-2.5,2.5),y:range(-1.6,-.65),heading:rand()*TAU,turn:0,roll:0,flee:0,phase:rand()*TAU,localX:range(-2.5,2.5),localZ:range(-2.8,2.8),scale:range(.86,1.16),swim:range(.7,1.15)};
+        school.fish.push(f);fishStates.push(f);
+        fishPhase[i*fishPerSchool+j]=f.phase;fishSwim[i*fishPerSchool+j]=f.swim;
+        fishIM.setColorAt(i*fishPerSchool+j,new THREE.Color(theme[j%theme.length]).offsetHSL(range(-.012,.012),range(-.04,.04),range(-.07,.06)));
+      }
+      schools.push(school);
+    }
+    fishGeo.attributes.aPhase.needsUpdate=true;fishGeo.attributes.aSwim.needsUpdate=true;fishIM.instanceColor.needsUpdate=true;
+    const fishDummy=new THREE.Object3D();
+    function updateFish(t,dt,boatPos){
+      const bx=boatPos.x,bz=boatPos.z;
+      schools.forEach((s,sIdx)=>{
+        const bd=s.center.distanceTo(new THREE.Vector2(bx,bz));
+        if(bd<10.5)s.scatter=Math.min(1,s.scatter+dt*2.8);else s.scatter=Math.max(0,s.scatter-dt*.38);
+        let targetX=s.home.x+Math.sin(t*.115+s.phase)*5.5,targetZ=s.home.y+Math.cos(t*.095+s.phase)*4.5;
+        let dx=targetX-s.center.x,dz=targetZ-s.center.y,desired=Math.atan2(-dz,dx);
+        if(bd<11){const awayX=s.center.x-bx,awayZ=s.center.y-bz,l=Math.hypot(awayX,awayZ)||1;desired=Math.atan2(-awayZ/l,awayX/l);}
+        // 前方水太浅时，比较八个方向，选水深最大的那一边绕行。
+        const probeX=s.center.x+Math.cos(s.heading)*3.2,probeZ=s.center.y-Math.sin(s.heading)*3.2;
+        if(depthAt(probeX,probeZ)<1.2){
+          let best=s.heading,bestDepth=-99;
+          for(let k=0;k<8;k++){const a=s.heading+k/8*TAU,dd=depthAt(s.center.x+Math.cos(a)*3.5,s.center.y-Math.sin(a)*3.5);if(dd>bestDepth){bestDepth=dd;best=a;}}
+          desired=best;
+        }
+        const delta=angleDelta(s.heading,desired);
+        s.turn=damp(s.turn,clamp(delta*2.2,-1.9,1.9),3.2,dt);s.heading+=s.turn*dt;
+        const wantedSpeed=bd<11?4.1:s.speed;s.currentSpeed=damp(s.currentSpeed,wantedSpeed,2.2,dt);
+        s.center.x+=Math.cos(s.heading)*s.currentSpeed*dt;s.center.y-=Math.sin(s.heading)*s.currentSpeed*dt;
+        s.center.x=clamp(s.center.x,-86,86);s.center.y=clamp(s.center.y,-86,86);
+        const fx=Math.cos(s.heading),fz=-Math.sin(s.heading),lx=Math.sin(s.heading),lz=Math.cos(s.heading),spread=1+s.scatter*.8;
+        s.fish.forEach((f,j)=>{
+          let tx=s.center.x+(lx*f.localX+fx*f.localZ)*spread,tz=s.center.y+(lz*f.localX+fz*f.localZ)*spread;
+          const fd=Math.hypot(f.px-bx,f.pz-bz);
+          if(fd<8.5){
+            f.flee=Math.min(1,f.flee+dt*4.5);const inv=1/Math.max(fd,.4);
+            tx=f.px+(f.px-bx)*inv*4.8+Math.sin(t*6.5+f.phase)*1.5;
+            tz=f.pz+(f.pz-bz)*inv*4.8+Math.cos(t*5.8+f.phase)*1.1;
+          }else f.flee=Math.max(0,f.flee-dt*.5);
+          const da=angleDelta(f.heading,Math.atan2(-(tz-f.pz),tx-f.px)),maxTurn=2.2+f.flee*3.7;
+          f.turn=damp(f.turn,clamp(da*2.8,-maxTurn,maxTurn),5.2,dt);f.heading+=f.turn*dt;
+          const fs=lerp(1.05,4.4,f.flee)+s.currentSpeed*.3;
+          f.px+=Math.cos(f.heading)*fs*dt;f.pz-=Math.sin(f.heading)*fs*dt;
+          const ground=heightAt(f.px,f.pz);
+          if(ground>-.72||Math.abs(f.px)>88||Math.abs(f.pz)>88){f.heading+=Math.PI*.72;f.turn*=.4;f.px=clamp(f.px,-87,87);f.pz=clamp(f.pz,-87,87);}
+          f.y=damp(f.y,clamp(ground+1.18,-2.9,-.54)-(j%3)*.1,2.2,dt);
+          f.roll=damp(f.roll,clamp(-f.turn*.2,-.38,.38),4,dt);
+          fishDummy.position.set(f.px,f.y+Math.sin(t*2.1+f.phase)*.055,f.pz);
+          fishDummy.rotation.set(f.roll,f.heading+Math.sin(t*2.4+f.phase)*.035,Math.sin(t*1.6+f.phase)*.035);
+          fishDummy.scale.setScalar(f.scale);fishDummy.updateMatrix();fishIM.setMatrixAt(j+sIdx*fishPerSchool,fishDummy.matrix);
+        });
+      });
+      fishIM.instanceMatrix.needsUpdate=true;
+    }
+
+    // === 海龟与海鸥 ===
+    const turtles=[];
+    function makeTurtle(cx,cz,r){const g=new THREE.Group();scene.add(g);const shell=mesh(new THREE.SphereGeometry(.65,8,5),material(0x568d6a,true),g);shell.scale.set(1,.35,.8);const head=mesh(new THREE.SphereGeometry(.2,7,5),material(0x8cad75,true),g);head.position.set(.75,0,0);const flippers=[];for(const side of [-1,1])for(const front of [-1,1]){const f=mesh(new THREE.SphereGeometry(.3,6,4),material(0x7da675,true),g);f.scale.set(1,.15,.55);f.position.set(front*.35,0,side*.6);flippers.push(f);}turtles.push({g,cx,cz,r,phase:rand()*TAU,flippers});}
+    makeTurtle(-4,-15,7);makeTurtle(18,-34,6);
+    const gulls=[];
+    const gullMat=material(0xffffff,false,{vertexColors:true,side:THREE.DoubleSide,roughness:.85});
+    function makeGull(cx,cz){
+      const g=new THREE.Group();g.rotation.order='YXZ';scene.add(g);
+      // 身体、头、喙、尾羽合并成一个网格，靠顶点色区分颜色。
+      const body=new THREE.SphereGeometry(.2,7,5);body.scale(1,.74,2.1);
+      const head=new THREE.SphereGeometry(.115,6,5);head.translate(0,.07,.42);
+      const beak=new THREE.ConeGeometry(.045,.2,5);beak.rotateX(Math.PI/2);beak.translate(0,.05,.6);
+      const tail=new THREE.BoxGeometry(.2,.025,.3);tail.translate(0,.01,-.52);
+      mesh(mergeGeometries([tintGeo(body,0xf7f3e7),tintGeo(head,0xf7f3e7),tintGeo(beak,0xf2a23c),tintGeo(tail,0xcfd6da)]),gullMat,g);
+      // 翅膀分内外两节：外节带黑色翼尖，扇动时滞后半拍，轮廓才像真海鸥。
+      const inner=new THREE.BufferGeometry();inner.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.17,0,0,-.2,.56,.03,.2,.56,.03,-.16],3));
+      inner.setAttribute('color',new THREE.Float32BufferAttribute([.9,.92,.93,.86,.88,.9,.88,.9,.92,.84,.87,.9],3));inner.setIndex([0,1,2,1,3,2]);inner.computeVertexNormals();
+      // 外节后半整块黑：只靠翼尖一个黑顶点渐变的话，白色主体加泛光会把黑色冲没。
+      const outer=new THREE.BufferGeometry();
+      outer.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.2,0,0,-.16,.4,.01,.16,.4,.01,-.18,.52,0,.11,.52,0,-.17,.8,-.02,-.08],3));
+      outer.setAttribute('color',new THREE.Float32BufferAttribute([.88,.9,.92,.84,.87,.9,.84,.87,.9,.8,.83,.86,.13,.15,.17,.13,.15,.17,.11,.13,.15],3));
+      outer.setIndex([0,1,2,1,3,2,2,3,4,3,5,4,4,5,6]);outer.computeVertexNormals();
+      const mk=sx=>{const w=new THREE.Group();w.scale.x=sx;mesh(inner,gullMat,w);const tip=mesh(outer,gullMat,w);tip.position.set(.56,.03,0);g.add(w);return{w,tip};};
+      const L=mk(1),R=mk(-1);
+      gulls.push({g,cx,cz,r:range(8,17),phase:rand()*TAU,left:L.w,right:R.w,leftTip:L.tip,rightTip:R.tip,height:range(8,15),rate:range(.85,1.15)});
+    }
+    for(let i=0;i<9;i++){const island=islands[i%4];makeGull(island.x,island.z);}
+
+    // === 船：深蓝船壳、柚木甲板、舱室、双帆与索具 ===
+    const boat=new THREE.Group();scene.add(boat);
+    const boatStart2=pierStart.clone().addScaledVector(pierDir,19);boat.position.set(boatStart2.x,.17,boatStart2.y);
+    const navy=new THREE.Color(0x17384a),navyDeep=new THREE.Color(0x0b2531),cream=new THREE.Color(0xeee9d8),brass=new THREE.Color(0xc49a5a),teak=new THREE.Color(0xa97445);
+    // [z, 半宽, 舷边高, 龙骨高]：站位加密，艏部收成细长的尖。
+    const hullStations=[[-2.02,.74,.37,-.3],[-1.55,.95,.39,-.42],[-.95,1.05,.41,-.48],[-.25,1.07,.43,-.49],[.45,1.0,.45,-.46],[1.05,.82,.47,-.37],[1.55,.58,.5,-.22],[2.0,.3,.53,-.04],[2.42,.03,.56,.09]];
+    function buildHull(){
+      const pos=[],col=[];
+      const stations=hullStations,section=[-1,-.92,-.7,-.4,0,.4,.7,.92,1];
+      // 舷边最高、龙骨最低：高度随 |k| 按幂函数抬升，底部平、舭部圆、舷侧外飘。
+      const ring=st=>section.map(k=>({x:k*st[1],y:st[3]+(st[2]-st[3])*Math.pow(Math.abs(k),1.8),z:st[0]}));
+      const colorFor=v=>v.y>v.stTop-.05?brass:v.y>-.02?cream:v.y>-.22?navy:navyDeep;
+      const rings=stations.map(st=>{const rr=ring(st);rr.forEach(v=>v.stTop=st[2]);return rr;});
+      const add=(a,b,c)=>{pos.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);for(const v of [a,b,c]){const cc=colorFor(v);col.push(cc.r,cc.g,cc.b);}};
+      for(let s=0;s<rings.length-1;s++)for(let j=0;j<section.length-1;j++){
+        const a=rings[s][j],b=rings[s][j+1],c=rings[s+1][j],d=rings[s+1][j+1];
+        add(a,c,b);add(b,c,d);
+      }
+      // 封闭船尾，船首自然收成尖点。
+      const transomCenter={x:0,y:.02,z:-1.98,stTop:.38};
+      for(let j=0;j<section.length-1;j++)add(rings[0][j],rings[0][j+1],transomCenter);
+      // 柚木甲板。
+      for(let s=0;s<rings.length-1;s++)for(let j=1;j<section.length-2;j++){
+        const a=rings[s][j],b=rings[s][j+1],c=rings[s+1][j],d=rings[s+1][j+1];
+        const p=(v,k)=>({x:v.x*.9,y:v.stTop+.015,z:v.z}),dp=(v,k)=>({x:v.x,y:v.y,z:v.z,stTop:v.stTop});
+        const A=dp(p(a)),B=dp(p(b)),C=dp(p(c)),D=dp(p(d));
+        const c1=teak.clone().offsetHSL(0,0,((s+j)%2?.035:-.015));
+        for(const q of [A,C,B]){pos.push(q.x,q.y,q.z);col.push(c1.r,c1.g,c1.b);}
+        for(const q of [B,C,D]){pos.push(q.x,q.y,q.z);col.push(c1.r,c1.g,c1.b);}
+      }
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();return geo;
+    }
+    const hull=mesh(buildHull(),material(0xffffff,false,{vertexColors:true,roughness:.34,metalness:.16,side:THREE.DoubleSide}),boat);
+    // 船首柱：把甲板、船壳在艏部收成一条利落的竖线，避免出现平头。
+    const stem=mesh(new THREE.BoxGeometry(.055,.52,.13),material(0xc49a5a,false,{roughness:.3,metalness:.6}),boat);stem.position.set(0,.3,2.36);stem.rotation.x=-.07;
+    const stemCap=mesh(new THREE.BoxGeometry(.1,.05,.2),material(0xc49a5a,false,{roughness:.3,metalness:.6}),boat);stemCap.position.set(0,.57,2.32);
+    // 舱室和驾驶窗。
+    const cabinMat=material(0xe9e1ce,false,{roughness:.3,metalness:.08});
+    const cabin=mesh(new THREE.BoxGeometry(1.3,.48,1.55),cabinMat,boat);cabin.position.set(0,.67,-.35);
+    const cabinRoof=mesh(new THREE.BoxGeometry(1.42,.07,1.67),material(0x17384a,false,{roughness:.38}),boat);cabinRoof.position.set(0,.94,-.35);
+    const glassMat=material(0x163946,false,{roughness:.12,metalness:.38,emissive:0x153742,emissiveIntensity:.14});
+    for(const side of [-1,1]){const win=mesh(new THREE.BoxGeometry(.025,.2,.86),glassMat,boat);win.position.set(side*.66,.73,-.38);}
+    const windshield=mesh(new THREE.BoxGeometry(1.05,.31,.035),glassMat,boat);windshield.position.set(0,.75,.44);windshield.rotation.x=-.28;
+    for(const side of [-1,1])for(let i=0;i<3;i++){const port=mesh(new THREE.CircleGeometry(.052,10),glassMat,boat);port.rotation.y=side*Math.PI/2;port.position.set(side*.985,.05,.55-i*.62);}
+    const lanternMat=material(0xffe0a0,false,{emissive:0xffb852,emissiveIntensity:1.2});
+    const lantern=mesh(new THREE.CylinderGeometry(.09,.11,.2,8),lanternMat,boat);lantern.position.set(0,.67,-1.78);
+    const sternLight=new THREE.PointLight(0xffc16b,0,6,2);sternLight.position.set(0,.88,-1.75);boat.add(sternLight);nightLights.push(sternLight);
+    // 桅杆、横桁、双帆。
+    const mast=mesh(new THREE.CylinderGeometry(.035,.065,4.25,8),material(0x594537,false,{roughness:.42}),boat);mast.position.set(0,2.5,.42);
+    const boom=mesh(new THREE.CylinderGeometry(.035,.045,2.62,7),material(0x745137),boat);boom.rotation.x=Math.PI/2;boom.position.set(0,1.42,-.9);
+    const sailMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.9,metalness:0,emissive:0x7a6f54,emissiveIntensity:.22});
+    function makeSail(type){
+      const pos=[],uv=[],indices=[],colors=[],pattern=[],sail=new THREE.Group(),size=type==='main'?6:5;
+      for(let iv=0;iv<=size;iv++)for(let iu=0;iu<=size;iu++){
+        const u=iu/size,v=iv/size;let x,y,z,b;
+        if(type==='main'){
+          y=lerp(1.42,4.65,v);z=.39-u*2.38*(1-v);b=Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+        }else{
+          y=lerp(.78,4.36,v);const luff=lerp(2.08,.48,v),chord=(1-v)*1.34;z=luff-u*chord;b=Math.sin(Math.PI*u)*Math.sin(Math.PI*v*.9+.08);
+        }
+        x=b*.34;pos.push(x,y,z);uv.push(u,v);pattern.push(b);const shade=(iv%2?.9:1)*(.97+.03*Math.sin(iu*1.3));colors.push(shade*.99,shade*.97,shade*.9);
+        if(iu<size&&iv<size){const a=iv*(size+1)+iu,q=a+size+1;indices.push(a,q,a+1,a+1,q,q+1);}
+      }
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();
+      const m=new THREE.Mesh(g,sailMat);m.castShadow=true;m.userData.base=Float32Array.from(pos);m.userData.pattern=Float32Array.from(pattern);sail.add(m);boat.add(sail);return sail;
+    }
+    const sails=[makeSail('main'),makeSail('jib')];sails[0].rotation.y=-.14;sails[1].rotation.y=-.08;
+    function updateSails(t,speed){
+      const power=.19+clamp(speed/8,0,1)*.28;
+      for(const sail of sails){const m=sail.children[0],p=m.geometry.attributes.position,b=m.userData.base,pat=m.userData.pattern;
+        for(let i=0;i<p.count;i++)p.setX(i,b[i*3]+pat[i]*power*Math.sin(t*1.1+i*.13));
+        p.needsUpdate=true;m.geometry.computeVertexNormals();
+      }
+    }
+    // 索具和护栏用线框完成，体量轻但轮廓完整。
+    const rig=[],r=(a,b)=>rig.push(new THREE.Vector3(...a),new THREE.Vector3(...b));
+    r([0,4.62,.42],[0,.62,2.25]);r([0,4.62,.42],[.92,.45,-1.85]);r([0,4.62,.42],[-.92,.45,-1.85]);r([0,4.62,.42],[1.0,.48,.15]);r([0,4.62,.42],[-1.0,.48,.15]);
+    for(const side of [-1,1]){for(let i=0;i<5;i++){const z=.95-i*.72;r([side*.97,.49,z],[side*.97,.72,z]);}r([side*.97,.72,.95],[side*.84,.72,-1.55]);}
+    boat.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rig),new THREE.LineBasicMaterial({color:0x39423e,transparent:true,opacity:.78})));
+    // —— 船体细节：舷缘护条、金色水线、龙骨、舵、艏斜桅、艏艉栏杆、舱顶扶手、救生圈、驾驶台 ——
+    // 同样全部走顶点色零件，合并成 1 个网格。
+    const B=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),gun=(side,i)=>V(side*hullStations[i][1],hullStations[i][2],hullStations[i][0]);
+    for(const side of [-1,1]){
+      for(let i=0;i<hullStations.length-1;i++)B.push(tube(gun(side,i),gun(side,i+1),.03,0xf4efe2));
+      const wl=[[-1.95,.74,-.06],[-1.1,.93,-.05],[-.2,.99,-.04],[.7,.88,-.02],[1.5,.6,0],[2.1,.28,.03]];
+      for(let i=0;i<wl.length-1;i++)B.push(tube(V(side*wl[i][1],wl[i][2],wl[i][0]),V(side*wl[i+1][1],wl[i+1][2],wl[i+1][0]),.022,0xe1bd7b));
+      // 艏部护栏与艉部护栏
+      B.push(tube(V(0,.78,3.18),V(side*.42,.92,2.35),.018,0xd8dde0),tube(V(side*.42,.92,2.35),V(side*.72,.9,1.5),.018,0xd8dde0));
+      B.push(tube(V(side*.42,.92,2.35),V(side*.4,.5,2.3),.018,0xd8dde0),tube(V(side*.72,.9,1.5),V(side*.76,.47,1.5),.018,0xd8dde0));
+      B.push(tube(V(side*.86,.4,-1.9),V(side*.86,.72,-1.9),.018,0xd8dde0),tube(V(side*.86,.72,-1.9),V(side*.86,.72,-1.2),.018,0xd8dde0),tube(V(side*.86,.72,-1.2),V(side*.86,.42,-1.2),.018,0xd8dde0));
+      // 舱顶扶手
+      B.push(tube(V(side*.5,1.02,-1.0),V(side*.5,1.02,.2),.02,0x745137),tube(V(side*.5,1.02,-1.0),V(side*.5,.96,-1.0),.02,0x745137),tube(V(side*.5,1.02,.2),V(side*.5,.96,.2),.02,0x745137));
+      // 救生圈挂在舱壁外侧
+      const buoy=new THREE.TorusGeometry(.15,.05,6,14);buoy.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI/2).setPosition(side*.7,.56,-.85));B.push(tintGeo(buoy,0xe8623a));
+    }
+    B.push(tube(V(-.86,.72,-1.9),V(.86,.72,-1.9),.018,0xd8dde0));
+    B.push(part(.07,.2,2.7,0,-.52,.05,0x0b2531));                                    // 龙骨
+    B.push(part(.05,.46,.26,0,-.16,-2.06,0x0b2531));                                 // 舵叶
+    B.push(tube(V(0,.42,-2.02),V(0,.62,-1.45),.024,0xa97445));                        // 舵柄
+    B.push(tube(V(0,.57,2.3),V(0,.78,3.2),.042,0x745137));                            // 艏斜桅
+    B.push(part(.1,.2,.1,0,.5,-1.55,0x725039));                                      // 舵台
+    const wheel=new THREE.TorusGeometry(.15,.02,6,14);wheel.applyMatrix4(new THREE.Matrix4().makeRotationX(-.3).setPosition(0,.68,-1.47));B.push(tintGeo(wheel,0x745137));
+    B.push(part(1.3,.07,1.2,0,1.0,-.5,0xe9e1ce));                                    // 舱顶凸起
+    B.push(tube(V(-.6,3.3,.42),V(.6,3.3,.42),.02,0x594537));                          // 桅杆横撑
+    const topLight=new THREE.SphereGeometry(.06,6,5);topLight.translate(0,4.7,.42);B.push(tintGeo(topLight,0xfff6d8));
+    mesh(mergeGeometries(B),material(0xffffff,false,{vertexColors:true,roughness:.6,metalness:.15}),boat);
+    const pennantGeo=new THREE.BufferGeometry();pennantGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,4.58,.42,0,4.38,.42,0,4.48,.42],3));pennantGeo.setIndex([0,1,2]);pennantGeo.computeVertexNormals();
+    const flag=mesh(pennantGeo,material(0xc65346,false,{side:THREE.DoubleSide}),boat);
+    let heading=Math.atan2(pierDir.x,pierDir.y),boatSpeed=0,energy=100,boostHeld=false,path=[],pathIndex=0;
+    boat.rotation.y=heading;
+    const WAKE_MAX=90,WAKE_LIFE=4.2,wakePoints=[];
+    const wakeGeo=new THREE.BufferGeometry(),wakePos=new Float32Array(WAKE_MAX*2*3),wakeUV=new Float32Array(WAKE_MAX*2*2),wakeAlpha=new Float32Array(WAKE_MAX*2),wakeAge=new Float32Array(WAKE_MAX*2),wakeIdx=[];
+    for(let i=0;i<WAKE_MAX-1;i++){const a=i*2;wakeIdx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    wakeGeo.setAttribute('position',new THREE.BufferAttribute(wakePos,3));wakeGeo.setAttribute('uv',new THREE.BufferAttribute(wakeUV,2));
+    wakeGeo.setAttribute('aAlpha',new THREE.BufferAttribute(wakeAlpha,1));wakeGeo.setAttribute('aAge',new THREE.BufferAttribute(wakeAge,1));
+    wakeGeo.setIndex(wakeIdx);wakeGeo.setDrawRange(0,0);
+    // 尾迹：外侧两道浪臂衰减慢、中间的翻涌白沫衰减快，整条带子随时间向外张开成 V 形。
+    const wakeMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uFoam:{value:textures.cloud},uTime:{value:0}},
+      vertexShader:'attribute float aAlpha,aAge;varying vec2 vUv;varying float vA,vAge;void main(){vUv=uv;vA=aAlpha;vAge=aAge;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:`uniform sampler2D uFoam;uniform float uTime;varying vec2 vUv;varying float vA,vAge;
+        void main(){
+          float x=abs(vUv.x-.5)*2.;                                  // 0 = 中线，1 = 外沿
+          float n1=texture2D(uFoam,vUv*vec2(2.1,6.5)+vec2(0.,uTime*.02)).r;
+          float n2=texture2D(uFoam,vUv*vec2(3.6,13.)-vec2(uTime*.03,0.)).g;
+          float nz=n1*n2*2.2;
+          // 外侧浪臂：一条窄带，越老越淡越碎，内缘留出暗的静水区。
+          float band=smoothstep(.54,.78,x)*smoothstep(1.,.8,x);
+          float tear=smoothstep(.34,.74,nz+.2*vAge);
+          float arm=band*tear*mix(.62,.05,pow(vAge,.52));
+          // 船尾翻涌的白沫：只贴着中线，两秒内散尽。
+          float churn=(1.-smoothstep(.22,.56,x))*smoothstep(.3,.72,nz)*smoothstep(.36,0.,vAge);
+          float a=arm+churn*.85;
+          gl_FragColor=vec4(.87,.95,.97,a*vA);
+        }`
+    });
+    // 顶点每帧改写，包围球只在首次渲染时算一次（那时顶点全在原点），必须关掉视锥剔除，否则船一开远尾迹就整条消失。
+    const wake=new THREE.Mesh(wakeGeo,wakeMat);wake.renderOrder=5;wake.frustumCulled=false;scene.add(wake);let wakeTimer=0,wakeDist=0;
+    function updateWake(dt,t){
+      wakeMat.uniforms.uTime.value=t;
+      for(const p of wakePoints)p.age+=dt;
+      while(wakePoints.length&&wakePoints[0].age>WAKE_LIFE)wakePoints.shift();
+      wakeTimer-=dt;
+      if(boatSpeed>.6&&wakeTimer<=0){
+        wakeTimer=.06;const fx=Math.sin(heading),fz=Math.cos(heading),rx=Math.cos(heading),rz=-Math.sin(heading);
+        wakeDist+=boatSpeed*.06;
+        wakePoints.push({x:boat.position.x-fx*1.45,z:boat.position.z-fz*1.45,rx,rz,w:.3+boatSpeed*.03,age:0,a:clamp(boatSpeed/4.5,.25,1),d:wakeDist});
+        if(wakePoints.length>WAKE_MAX)wakePoints.shift();
+      }
+      const count=wakePoints.length;
+      for(let i=0;i<count;i++){
+        const p=wakePoints[i],w=p.w+p.age*.5,l=1-p.age/WAKE_LIFE,al=p.a*l;
+        wakePos[i*6]=p.x-p.rx*w;wakePos[i*6+1]=.09;wakePos[i*6+2]=p.z-p.rz*w;
+        wakePos[i*6+3]=p.x+p.rx*w;wakePos[i*6+4]=.09;wakePos[i*6+5]=p.z+p.rz*w;
+        wakeUV[i*4]=0;wakeUV[i*4+1]=p.d/6;wakeUV[i*4+2]=1;wakeUV[i*4+3]=p.d/6;
+        wakeAlpha[i*2]=wakeAlpha[i*2+1]=al;wakeAge[i*2]=wakeAge[i*2+1]=p.age/WAKE_LIFE;
+      }
+      wakeGeo.attributes.position.needsUpdate=true;wakeGeo.attributes.uv.needsUpdate=true;wakeGeo.attributes.aAlpha.needsUpdate=true;wakeGeo.attributes.aAge.needsUpdate=true;
+      wakeGeo.setDrawRange(0,Math.max(0,count-1)*6);
+    }
+    // 船头浪：两条从船首尖向两侧后外方张开的浪舌，外加船首一团破浪白沫，速度越快越明显。
+    const bowWaveShader={vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:`uniform sampler2D uFoam;uniform float uTime,uPower;varying vec2 vUv;
+        void main(){
+          float n=texture2D(uFoam,vUv*vec2(2.4,1.2)+vec2(0.,uTime*.5)).r;
+          float n2=texture2D(uFoam,vUv*vec2(5.,2.4)-vec2(uTime*.35,0.)).r;
+          float nz=n*.6+n2*.4;
+          #ifdef ROUND
+            float r=length(vUv-.5)*2.;
+            float a=(1.-smoothstep(.1,.95,r))*smoothstep(.2,.66,nz+.24)*uPower*.95;
+          #else
+            float e=smoothstep(0.,.08,vUv.x)*(1.-smoothstep(.12,.82,vUv.x));  // 船首亮、末端散
+            float w=1.-pow(abs(vUv.y-.5)*2.,2.1);                            // 横向柔边
+            float a=e*w*smoothstep(.34,.8,nz+.1)*uPower*.82;
+          #endif
+          gl_FragColor=vec4(.93,.98,.99,a);
+        }`};
+    const bowU=()=>({uFoam:{value:textures.cloud},uTime:{value:0},uPower:{value:0}});
+    const bowWaveMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:bowU(),...bowWaveShader});
+    const bowFoamMat=new THREE.ShaderMaterial({defines:{ROUND:1},transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:bowU(),...bowWaveShader});
+    // 浪舌：起点贴着船首尖，向后外侧张开，宽度由窄到宽。
+    function bowTongue(side){
+      const A=[side*.24,2.26],B=[side*2.05,.85],dx=B[0]-A[0],dz=B[1]-A[1],len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+      const pos=[],uv=[],idx=[],seg=8;
+      for(let i=0;i<=seg;i++){
+        const t=i/seg,px=A[0]+dx*t,pz=A[1]+dz*t,w=lerp(.1,.62,t);
+        pos.push(px-nx*w,0,pz-nz*w,px+nx*w,0,pz+nz*w);uv.push(t,0,t,1);
+        if(i<seg){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+      }
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      g.setIndex(idx);g.computeVertexNormals();return g;
+    }
+    for(const side of [-1,1]){const bw=new THREE.Mesh(bowTongue(side),bowWaveMat);bw.position.y=-.1;bw.renderOrder=5;boat.add(bw);}
+    {const bf=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5).rotateX(-Math.PI/2),bowFoamMat);bf.position.set(0,-.1,2.2);bf.renderOrder=5;boat.add(bf);}
+
+    // === 网格 A*：水深 > 0.9，额外留一格安全边距，再做视线拉直 ===
+    const CELL=2,N=Math.floor(WORLD/CELL)+1,passable=new Uint8Array(N*N);
+    const gridPos=i=>-WORLD/2+i*CELL,gridIndex=(x,z)=>({x:clamp(Math.round((x+WORLD/2)/CELL),0,N-1),z:clamp(Math.round((z+WORLD/2)/CELL),0,N-1)});
+    const idx=(x,z)=>z*N+x;
+    for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++){let ok=true;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(depthAt(gridPos(x+dx),gridPos(z+dz))<=.9)ok=false;passable[idx(x,z)]=ok?1:0;}
+    function nearestCell(x,z){const c=gridIndex(x,z);if(passable[idx(c.x,c.z)])return c;for(let r=1;r<24;r++){let best=null,bd=Infinity;for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const xx=c.x+dx,zz=c.z+dz;if(xx<1||zz<1||xx>=N-1||zz>=N-1||!passable[idx(xx,zz)])continue;const d=(gridPos(xx)-x)**2+(gridPos(zz)-z)**2;if(d<bd){bd=d;best={x:xx,z:zz};}}if(best)return best;}return null;}
+    class MinHeap{constructor(){this.a=[];}push(n){let i=this.a.length;this.a.push(n);while(i){const p=(i-1)>>1;if(this.a[p].f<=n.f)break;this.a[i]=this.a[p];i=p;}this.a[i]=n;}pop(){const root=this.a[0],last=this.a.pop();if(this.a.length){let i=0;while(i*2+1<this.a.length){let c=i*2+1;if(c+1<this.a.length&&this.a[c+1].f<this.a[c].f)c++;if(this.a[c].f>=last.f)break;this.a[i]=this.a[c];i=c;}this.a[i]=last;}return root;}}
+    function lineClear(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.ceil(d/1.0);for(let i=0;i<=steps;i++){const t=i/steps,c=gridIndex(lerp(a.x,b.x,t),lerp(a.z,b.z,t));if(!passable[idx(c.x,c.z)]||depthAt(lerp(a.x,b.x,t),lerp(a.z,b.z,t))<=.9)return false;}return true;}
+    function findPath(from,to){
+      const s=nearestCell(from.x,from.z),g=nearestCell(to.x,to.z);if(!s||!g)return[];
+      const total=N*N,gScore=new Float32Array(total);gScore.fill(Infinity);const came=new Int32Array(total);came.fill(-1);const closed=new Uint8Array(total),heap=new MinHeap(),si=idx(s.x,s.z),gi=idx(g.x,g.z);
+      gScore[si]=0;heap.push({i:si,f:0});const dirs=[[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,1.414],[1,-1,1.414],[-1,1,1.414],[1,1,1.414]];
+      let found=false,guard=0;while(heap.a.length&&guard++<30000){const cur=heap.pop(),ci=cur.i;if(closed[ci])continue;closed[ci]=1;if(ci===gi){found=true;break;}const cx=ci%N,cz=Math.floor(ci/N);
+        for(const [dx,dz,cost]of dirs){const x=cx+dx,z=cz+dz;if(x<1||z<1||x>=N-1||z>=N-1)continue;const ni=idx(x,z);if(!passable[ni]||closed[ni])continue;if(dx&&dz&&(!passable[idx(cx+dx,cz)]||!passable[idx(cx,cz+dz)]))continue;const ng=gScore[ci]+cost;if(ng>=gScore[ni])continue;gScore[ni]=ng;came[ni]=ci;const ax=Math.abs(x-g.x),az=Math.abs(z-g.z),h=Math.max(ax,az)+.414*Math.min(ax,az);heap.push({i:ni,f:ng+h});}
+      }
+      if(!found)return[];const raw=[];let cur=gi;while(cur!==-1){raw.push(new THREE.Vector3(gridPos(cur%N),.13,gridPos(Math.floor(cur/N))));if(cur===si)break;cur=came[cur];}raw.reverse();raw[0]=new THREE.Vector3(boat.position.x,.13,boat.position.z);
+      const smooth=[raw[0]];let anchor=0;while(anchor<raw.length-1){let next=raw.length-1;while(next>anchor+1&&!lineClear(raw[anchor],raw[next]))next--;smooth.push(raw[next]);anchor=next;}return smooth;
+    }
+    const pathMat=new THREE.LineDashedMaterial({color:0xffffff,dashSize:1.0,gapSize:.65,transparent:true,opacity:.72,depthWrite:false});let pathLine=null;
+    // 涟漪：一张面片 + 片元着色器画三圈向外扩散的环，比堆几个 RingGeometry 更柔和也更省。
+    const rippleShader={
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:`uniform float uTime,uT0,uPower;varying vec2 vUv;
+        void main(){
+          float r=length(vUv-.5)*2.,t=uTime-uT0,a=0.;
+          for(int i=0;i<3;i++){float p=fract(t*.42+float(i)/3.);float w=mix(.05,.014,p);a+=smoothstep(w,0.,abs(r-p*.94))*(1.-p);}
+          a+=smoothstep(.2,0.,r)*(.28+.14*sin(t*4.6));
+          a*=smoothstep(1.,.9,r);
+          gl_FragColor=vec4(.9,1.,1.,clamp(a,0.,1.)*.82*uPower);
+        }`
+    };
+    const makeRippleMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:{value:0},uT0:{value:0},uPower:{value:1}},...rippleShader});
+    const rippleMat=makeRippleMat(),ripple=new THREE.Mesh(new THREE.PlaneGeometry(11,11).rotateX(-Math.PI/2),rippleMat);ripple.renderOrder=6;ripple.visible=false;scene.add(ripple);
+    const hullRippleMat=makeRippleMat(),hullRipple=new THREE.Mesh(new THREE.PlaneGeometry(7,7).rotateX(-Math.PI/2),hullRippleMat);hullRipple.renderOrder=5;scene.add(hullRipple);
+    let destinationTime=0;
+    function setDestination(x,z){
+      const target=nearestCell(x,z);if(!target){toast('这片海太浅了','换一片更深的水域试试');return;}
+      const end=new THREE.Vector3(gridPos(target.x),0,gridPos(target.z));path=findPath(boat.position,end);pathIndex=path.length>1?1:0;destinationTime=clock.elapsedTime;
+      if(pathLine){scene.remove(pathLine);pathLine.geometry.dispose();}if(path.length){pathLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(path),pathMat);pathLine.computeLineDistances();pathLine.renderOrder=6;pathLine.visible=true;scene.add(pathLine);ripple.position.set(end.x,.11,end.z);rippleMat.uniforms.uT0.value=clock.elapsedTime;ripple.visible=true;}else toast('已到附近','这里水深刚好，适合停一会儿');
+    }
+
+    // === 漂流瓶、拾取光柱与地名 ===
+    const quotes=['今天的海，比昨天更蓝一点。','愿你出发时有风，归来时有灯。','把烦恼装进瓶子，把辽阔留给自己。','慢慢走，珊瑚也在慢慢开花。','每一座孤岛，都听得见另一座岛。','海风没有目的地，却从不迷路。','如果累了，就让船漂一会儿。','月亮今晚值班，灯塔也是。','海把心事收好，又还给了浪花。','去见一条没见过的鱼吧。','世界很大，此刻很安静。','下一次涨潮，会带来新的故事。'];
+    const bottlePositions=[[-7,-22],[7,-39],[29,-31],[49,-9],[24,5],[13,28],[-1,34],[-28,31],[-53,19],[-58,51],[-23,66],[19,57]];
+    const bottles=[];
+    bottlePositions.forEach((p,i)=>{
+      if(depthAt(...p)<1){p[0]+=4;p[1]+=4;}
+      const g=new THREE.Group();g.position.set(p[0],.28,p[1]);scene.add(g);
+      const glass=mesh(new THREE.CylinderGeometry(.14,.2,.55,8),material(0x8fe1c2,false,{transparent:true,opacity:.86,emissive:0x1b5b4e,emissiveIntensity:.45}),g);glass.rotation.z=1.1;
+      const cork=mesh(new THREE.CylinderGeometry(.09,.09,.16,7),material(0x9a7047),g);cork.position.set(.28,.16,0);cork.rotation.z=1.1;
+      bottles.push({g,phase:i*.7,found:false});
+    });
+    let collected=0;
+    const places=[...islands.map(i=>({...i,range:i.r+13})),...reefs.map(r=>({...r,range:r.r+7})),{x:5,z:3,range:24,name:'中央蓝海上'}];
+    let currentPlace='',placeTimer;
+    function updatePlace(){let nearest=null,dist=Infinity;for(const p of places){const d=Math.hypot(boat.position.x-p.x,boat.position.z-p.z);if(d<p.range&&d<dist){nearest=p;dist=d;}}const name=nearest?nearest.name:'无名外海';if(name===currentPlace)return;currentPlace=name;const el=document.getElementById('place');el.classList.remove('show');el.querySelector('strong').textContent=name;clearTimeout(placeTimer);placeTimer=setTimeout(()=>el.classList.add('show'),180);setTimeout(()=>el.classList.remove('show'),5200);}
+
+    // === 钓鱼与 8 种鱼图鉴 ===
+    const species=[
+      {name:'小丑鱼',rarity:'常见',color:'#ff9c62',weight:24},{name:'蓝吊鱼',rarity:'常见',color:'#69bde7',weight:22},
+      {name:'蝴蝶鱼',rarity:'常见',color:'#f6d66d',weight:19},{name:'霓虹灯鱼',rarity:'少见',color:'#75e3d0',weight:13},
+      {name:'狮子鱼',rarity:'少见',color:'#d98d76',weight:10},{name:'月光鲳',rarity:'珍贵',color:'#c9d6ef',weight:7},
+      {name:'石斑鱼',rarity:'稀有',color:'#9a9c72',weight:3.5},{name:'金枪鱼',rarity:'稀有',color:'#638cae',weight:1.5}
+    ];
+    const caught=new Set();let fishing='idle',fishDeadline=0,fishTimer=0,currentCatch=null;
+    const fishBtn=document.getElementById('fish'),fishGrid=document.getElementById('fishGrid');
+    function renderGuide(){fishGrid.innerHTML=species.map((s,i)=>`<div class="fish-card ${caught.has(i)?'':'locked'}"><div class="fish-icon" style="--c:${s.color}"></div><strong>${caught.has(i)?s.name:'未知鱼类'}</strong><small>${caught.has(i)?s.rarity:'尚未发现'}</small></div>`).join('');document.getElementById('guideBtn').textContent=`图鉴 ${caught.size} / 8`;}
+    renderGuide();
+    function nearestSchoolDistance(){let d=Infinity;for(const s of schools)d=Math.min(d,Math.hypot(s.center.x-boat.position.x,s.center.y-boat.position.z));return d;}
+    function updateFishing(t){
+      const available=boatSpeed<.35&&nearestSchoolDistance()<11;
+      fishBtn.classList.toggle('show',(available&&fishing==='idle')||fishing==='waiting'||fishing==='bite');
+      if(fishing==='waiting'){fishBtn.textContent='等待咬钩';if(t>=fishDeadline){fishing='bite';fishDeadline=t+1.4;fishBtn.textContent='收竿！';fishBtn.classList.add('bite');sfxBite();toast('有鱼咬钩','1.4 秒内收竿');}}
+      else if(fishing==='bite'){if(t>fishDeadline){fishing='idle';fishBtn.classList.remove('bite');fishBtn.textContent='下竿';toast('鱼儿跑掉了','下次听到提示就及时收竿');}}
+      else if(fishing==='idle')fishBtn.textContent='下竿';
+    }
+    function pickFish(){const total=species.reduce((a,s)=>a+s.weight,0);let r=rand()*total;for(let i=0;i<species.length;i++){r-=species[i].weight;if(r<=0)return i;}return 0;}
+    fishBtn.addEventListener('click',()=>{
+      if(fishing==='idle'){fishing='waiting';fishDeadline=clock.elapsedTime+range(1.1,3.0);boatSpeed=0;path=[];if(pathLine)pathLine.visible=false;ripple.visible=false;toast('下竿','静静等一会儿');}
+      else if(fishing==='bite'){currentCatch=pickFish();caught.add(currentCatch);fishing='idle';fishBtn.classList.remove('bite');renderGuide();sfxCatch();const s=species[currentCatch];toast(`收获 · ${s.rarity}`,`钓到了 ${s.name}，已收入海屿图鉴。`);}
+    });
+    document.getElementById('guideBtn').onclick=()=>document.getElementById('guide').classList.add('show');
+    document.getElementById('closeGuide').onclick=()=>document.getElementById('guide').classList.remove('show');
+    document.getElementById('guide').addEventListener('click',e=>{if(e.target.id==='guide')e.currentTarget.classList.remove('show');});
+
+    // === WebAudio 实时合成：海浪、船头水、海鸥、虫鸣与交互音效 ===
+    let audioCtx=null,audioOn=true,oceanGain=null,boatGain=null,nextGull=0,nextCricket=0;
+    function initAudio(){
+      if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const length=audioCtx.sampleRate*3,buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);let last=0;for(let i=0;i<length;i++){last=(last+Math.random()*.04-.02)/1.02;data[i]=last*3.2;}
+      const ocean=audioCtx.createBufferSource();ocean.buffer=buffer;ocean.loop=true;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=650;oceanGain=audioCtx.createGain();oceanGain.gain.value=.12;ocean.connect(filter).connect(oceanGain).connect(audioCtx.destination);ocean.start();
+      const bow=audioCtx.createBufferSource();bow.buffer=buffer;bow.loop=true;const bf=audioCtx.createBiquadFilter();bf.type='bandpass';bf.frequency.value=1050;boatGain=audioCtx.createGain();boatGain.gain.value=0;bow.connect(bf).connect(boatGain).connect(audioCtx.destination);bow.start();
+    }
+    function tone(freq,duration=.18,volume=.08,type='sine',delay=0){if(!audioCtx||!audioOn)return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03);}
+    function sfxPickup(){tone(523,.22,.08);tone(659,.25,.07,'sine',.09);tone(784,.4,.06,'sine',.18);}
+    function sfxBite(){tone(880,.12,.09,'square');tone(1175,.18,.06,'sine',.13);}
+    function sfxCatch(){[523,659,784,1047].forEach((f,i)=>tone(f,.35,.07,'sine',i*.09));}
+    function audioTick(t,night){
+      if(!audioCtx)return;const now=audioCtx.currentTime;
+      oceanGain.gain.setTargetAtTime(audioOn ? .11 : 0,now,.5);boatGain.gain.setTargetAtTime(audioOn ? boatSpeed*.008 : 0,now,.15);
+      if(audioOn&&night<.4&&t>nextGull){nextGull=t+range(5,12);const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(range(950,1250),now);o.frequency.exponentialRampToValueAtTime(1700,now+.16);o.frequency.exponentialRampToValueAtTime(1100,now+.42);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.025,now+.06);g.gain.exponentialRampToValueAtTime(.0001,now+.5);o.connect(g).connect(audioCtx.destination);o.start();o.stop(now+.52);}
+      if(audioOn&&night>.55&&t>nextCricket){nextCricket=t+range(.25,.7);tone(range(3200,3900),.06,.009,'square');tone(range(3200,3900),.05,.007,'square',.09);}
+    }
+    document.getElementById('soundBtn').onclick=()=>{initAudio();audioOn=!audioOn;document.getElementById('soundBtn').textContent=`声音 ${audioOn?'开':'关'}`;};
+
+    // === 轻点开船、拖动环绕、滚轮 / 双指缩放 ===
+    let camYaw=.72,camElevation=.92,targetElevation=.92,camDistance=innerWidth<700?94:68,autoOrbit=false;
+    const camTarget=new THREE.Vector3().copy(boat.position),pointers=new Map();let multiGesture=false;
+    const raycaster=new THREE.Raycaster(),seaPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ndc=new THREE.Vector2(),hitPoint=new THREE.Vector3();
+    renderer.domElement.addEventListener('pointerdown',e=>{initAudio();renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,time:performance.now(),moved:false});if(pointers.size>1)multiGesture=true;else multiGesture=false;});
+    renderer.domElement.addEventListener('pointermove',e=>{
+      const p=pointers.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>6)p.moved=true;
+      if(pointers.size===1){camYaw-=dx*.006;targetElevation=clamp(targetElevation+dy*.0035,.28,1.25);autoOrbit=false;document.getElementById('orbitBtn').classList.remove('active');}
+      else if(pointers.size===2){const a=[...pointers.values()],other=a.find(q=>q!==p),prev=Math.hypot(p.x-dx-other.x,p.y-dy-other.y),now=Math.hypot(p.x-other.x,p.y-other.y);if(prev>0)camDistance=clamp(camDistance*prev/now,24,105);}
+    });
+    function pointerEnd(e){const p=pointers.get(e.pointerId);if(!p)return;const wasTap=pointers.size===1&&!multiGesture&&!p.moved&&performance.now()-p.time<450;pointers.delete(e.pointerId);if(wasTap){ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);raycaster.setFromCamera(ndc,camera);if(raycaster.ray.intersectPlane(seaPlane,hitPoint)&&Math.abs(hitPoint.x)<WORLD/2&&Math.abs(hitPoint.z)<WORLD/2){fishing='idle';fishBtn.classList.remove('bite');setDestination(hitPoint.x,hitPoint.z);}}
+      if(pointers.size===0)multiGesture=false;
+    }
+    renderer.domElement.addEventListener('pointerup',pointerEnd);renderer.domElement.addEventListener('pointercancel',pointerEnd);
+    renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();camDistance=clamp(camDistance*Math.exp(e.deltaY*.001),24,105);},{passive:false});
+    document.getElementById('viewBtn').onclick=()=>{const low=targetElevation<.6;targetElevation=low?1.02:.36;document.getElementById('viewBtn').textContent=low?'俯视':'平视';};
+    document.getElementById('orbitBtn').onclick=()=>{autoOrbit=!autoOrbit;document.getElementById('orbitBtn').classList.toggle('active',autoOrbit);};
+    function setBoost(v){boostHeld=v;document.getElementById('boost').classList.toggle('active',v);}
+    addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setBoost(true);initAudio();}});addEventListener('keyup',e=>{if(e.code==='Space')setBoost(false);});
+    const boostBtn=document.getElementById('boost');boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();setBoost(true);boostBtn.setPointerCapture(e.pointerId);});boostBtn.addEventListener('pointerup',()=>setBoost(false));boostBtn.addEventListener('pointercancel',()=>setBoost(false));
+
+    // === 昼夜关键帧：太阳、环境光、水色、雾、焦散、高光、灯光、泛光 ===
+    const dayKeys=[
+      {t:0,name:'晴昼',top:0x62c5e2,fog:0xa4dfe0,shallow:0x4fe0cc,mid:0x0d93b8,deep:0x043f70,sun:0xfff1d2,sunI:3,hemiI:2,night:0,caustic:.75,spec:1,bloom:.14},
+      {t:.2,name:'黄昏',top:0xe8a178,fog:0xf0c5a4,shallow:0x5acdb6,mid:0x2e82a0,deep:0x1c5478,sun:0xffad69,sunI:2.2,hemiI:1.35,night:.12,caustic:.52,spec:1.4,bloom:.23},
+      {t:.34,name:'日落',top:0x76568e,fog:0xd9988d,shallow:0x4fb3a9,mid:0x2a648a,deep:0x143a60,sun:0xff8b62,sunI:1.25,hemiI:.85,night:.4,caustic:.3,spec:1.2,bloom:.34},
+      {t:.46,name:'月夜',top:0x071a3c,fog:0x183b59,shallow:0x1d6a77,mid:0x123f5c,deep:0x051a3c,sun:0xa8c9ff,sunI:.5,hemiI:.55,night:1,caustic:.12,spec:.65,bloom:.68},
+      {t:.78,name:'黎明',top:0x9b8db4,fog:0xd5b7ba,shallow:0x49b3ab,mid:0x347396,deep:0x14476b,sun:0xffd6b0,sunI:1.35,hemiI:1.1,night:.35,caustic:.35,spec:1.1,bloom:.3},
+      {t:1,name:'晴昼',top:0x62c5e2,fog:0xa4dfe0,shallow:0x4fe0cc,mid:0x0d93b8,deep:0x043f70,sun:0xfff1d2,sunI:3,hemiI:2,night:0,caustic:.75,spec:1,bloom:.14}
+    ];
+    let dayPhase=.035,dayOffset=0,lastDayName='';
+    function dayState(phase){let a=dayKeys[0],b=dayKeys[1];for(let i=0;i<dayKeys.length-1;i++)if(phase>=dayKeys[i].t&&phase<=dayKeys[i+1].t){a=dayKeys[i];b=dayKeys[i+1];break;}const t=smoothstep(a.t,b.t,phase);return{a,b,t};}
+    const colA=new THREE.Color(),colB=new THREE.Color();
+    function mixKeyColor(target,a,b,key,t){target.copy(colA.setHex(a[key])).lerp(colB.setHex(b[key]),t);}
+    function updateDay(dt,t){
+      dayPhase=(t/210+.035+dayOffset)%1;const{a,b,t:k}=dayState(dayPhase),night=lerp(a.night,b.night,k);
+      mixKeyColor(skyUniforms.uTop.value,a,b,'top',k);mixKeyColor(scene.fog.color,a,b,'fog',k);mixKeyColor(waterUniforms.uShallow.value,a,b,'shallow',k);mixKeyColor(waterUniforms.uMid.value,a,b,'mid',k);mixKeyColor(waterUniforms.uDeep.value,a,b,'deep',k);mixKeyColor(sun.color,a,b,'sun',k);
+      mixKeyColor(waterUniforms.uSunColor.value,a,b,'sun',k);mixKeyColor(waterUniforms.uSkyTop.value,a,b,'top',k);mixKeyColor(waterUniforms.uSkyHorizon.value,a,b,'fog',k);
+      sun.intensity=lerp(a.sunI,b.sunI,k);hemi.intensity=lerp(a.hemiI,b.hemiI,k);skyUniforms.uNight.value=night;causticStrength=lerp(a.caustic,b.caustic,k);waterUniforms.uSpec.value=lerp(a.spec,b.spec,k);waterUniforms.uDay.value=1-night;waterUniforms.uFogDensity.value=scene.fog.density;bloom.strength=lerp(a.bloom,b.bloom,k);
+      const angle=dayPhase*TAU;sun.position.set(Math.cos(angle)*65,Math.max(12,Math.sin(angle)*75+35),Math.sin(angle)*40);waterUniforms.uSunDir.value.copy(sun.position).normalize();
+      nightLights.forEach(l=>l.intensity=night*3.2);windowMat.emissiveIntensity=night*2.4;lampMat.emissiveIntensity=night*3.0;lighthouseBeam.rotation.y=t*.52;lighthouseBeams.forEach(m=>m.uniforms.uNight.value=night);lighthouseGlow.material.opacity=night*.95;
+      const name=night>.75?'月夜':dayKeys.reduce((best,key)=>Math.abs(key.t-dayPhase)<Math.abs(best.t-dayPhase)?key:best,dayKeys[0]).name;
+      if(name!==lastDayName){lastDayName=name;document.getElementById('timeStat').textContent=name;}
+      return night;
+    }
+    document.getElementById('dayBtn').onclick=()=>{const base=(clock.elapsedTime/210+.035)%1,toNight=dayPhase<.4||dayPhase>.85,target=toNight?.472:.06;dayOffset=(target-base+1)%1;toast('昼夜流转',toNight?'月亮升起来了':'等来了新的晨光');};
+
+    // === 提示、主更新与自适应 ===
+    let toastTimer;
+    function toast(tag,text){const el=document.getElementById('toast');document.getElementById('toastTag').textContent=tag;document.getElementById('toastText').textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400);}
+    function updateBoat(dt,t){
+      let turning=0;
+      if(pathIndex<path.length){const target=path[pathIndex],dx=target.x-boat.position.x,dz=target.z-boat.position.z,dist=Math.hypot(dx,dz),desired=Math.atan2(dx,dz),delta=angleDelta(heading,desired);turning=clamp(delta,-1.65*dt,1.65*dt);heading+=turning;
+        const boosting=boostHeld&&energy>1,maxSpeed=boosting?9.2:5.2;let wanted=maxSpeed;if(pathIndex===path.length-1)wanted*=clamp(dist/8,.12,1);if(Math.abs(delta)>1)wanted*=.45;boatSpeed=damp(boatSpeed,wanted,2.0,dt);
+        boat.position.x+=Math.sin(heading)*boatSpeed*dt;boat.position.z+=Math.cos(heading)*boatSpeed*dt;if(dist<1.15)pathIndex++;
+      }else boatSpeed=damp(boatSpeed,0,2.6,dt);
+      if(boostHeld&&boatSpeed>.2&&energy>0)energy=Math.max(0,energy-dt*24);else energy=Math.min(100,energy+dt*11);
+      if(energy<=0)setBoost(false);document.getElementById('energyBar').style.width=energy+'%';
+      boat.rotation.y=heading;boat.rotation.z=damp(boat.rotation.z,-turning/Math.max(dt,.001)*boatSpeed*.018,5,dt);boat.position.y=.17+Math.sin(t*1.8)*.06;
+      updateSails(t,boatSpeed);
+      updateWake(dt,t);
+    }
+    function updateRipple(t){
+      rippleMat.uniforms.uTime.value=t;rippleMat.uniforms.uPower.value=clamp((9-(t-destinationTime))/2.5,0,1);ripple.visible=t-destinationTime<9;
+      // 船停着的时候，船身周围也有一圈圈慢慢荡开的涟漪。
+      hullRippleMat.uniforms.uTime.value=t;hullRippleMat.uniforms.uPower.value=clamp(1-boatSpeed/2.4,0,1)*.5;
+      hullRipple.position.set(boat.position.x,.08,boat.position.z);hullRipple.visible=hullRippleMat.uniforms.uPower.value>.02;
+      bowWaveMat.uniforms.uTime.value=bowFoamMat.uniforms.uTime.value=t;bowWaveMat.uniforms.uPower.value=bowFoamMat.uniforms.uPower.value=clamp(boatSpeed/4.2,0,1)*.9;
+    }
+    function updateBottles(t){for(const b of bottles){if(b.found)continue;b.g.position.y=.28+Math.sin(t*1.5+b.phase)*.09;b.g.rotation.y=Math.sin(t*.45+b.phase)*.25;if(Math.hypot(b.g.position.x-boat.position.x,b.g.position.z-boat.position.z)<3){b.found=true;b.g.visible=false;collected++;document.getElementById('bottleStat').textContent=`漂流瓶 ${collected} / 12`;sfxPickup();toast(`海屿来信 · ${collected} / 12`,quotes[collected-1]);if(collected===12)setTimeout(()=>toast('拾光完成','十二段心事都找到了，海屿会记得你的到来。'),3600);}}}
+    function updateWildlife(t,dt){updateFish(t,dt,boat.position);turtles.forEach(o=>{const a=t*.1+o.phase;o.g.position.set(o.cx+Math.cos(a)*o.r,-.55,o.cz+Math.sin(a)*o.r);o.g.rotation.y=-a;o.flippers.forEach((f,i)=>f.rotation.x=Math.sin(t*2.4+i*Math.PI)*.35);});gulls.forEach((o,i)=>{
+        const a=t*.12+o.phase;o.g.position.set(o.cx+Math.cos(a)*o.r,o.height+Math.sin(t*.7+i)*.7,o.cz+Math.sin(a)*o.r);o.g.rotation.y=-a;
+        // 扇翅与滑翔交替：扇一会儿、展翅滑一会儿，才不会像上了发条。
+        const cyc=(t*.32*o.rate+o.phase*1.7)%1,flapping=cyc<.55,amp=flapping?.46:.09,freq=(flapping?5.4:1.5)*o.rate;
+        const flap=Math.sin(t*freq+i)*amp,lag=Math.sin(t*freq+i-.9)*amp*.8+(flapping?-.1:.05);
+        o.left.rotation.z=flap;o.right.rotation.z=-flap;o.leftTip.rotation.z=lag;o.rightTip.rotation.z=-lag;
+        o.g.rotation.z=-.16+Math.sin(t*.5+i)*.05;o.g.rotation.x=Math.sin(t*freq+i+1.2)*(flapping?.05:.01);
+      });}
+    function updateCamera(dt){if(autoOrbit)camYaw+=dt*.1;camElevation=damp(camElevation,targetElevation,5,dt);const forward=new THREE.Vector3(Math.sin(heading)*2,0,Math.cos(heading)*2),target=boat.position.clone().add(forward);camTarget.lerp(target,1-Math.exp(-3.2*dt));const flat=Math.cos(camElevation)*camDistance,desired=new THREE.Vector3(camTarget.x+Math.sin(camYaw)*flat,camTarget.y+Math.sin(camElevation)*camDistance,camTarget.z+Math.cos(camYaw)*flat);camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(camTarget);sky.position.copy(camera.position);}
+    function animate(){
+      requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+      waterUniforms.uTime.value=t;skyUniforms.uTime.value=t;
+      for(const m of causticMaterials){const s=m.userData.shader;if(s){s.uniforms.uTime.value=t;s.uniforms.uCausticStrength.value=causticStrength;}}
+      if(fishMat.userData.swimShader)fishMat.userData.swimShader.uniforms.uFishTime.value=t;
+      windLeaves.forEach(o=>o.pivot.rotation.z=o.base+Math.sin(t*1.45+o.phase)*.07);
+      updateBoat(dt,t);updateRipple(t);updateBottles(t);updateWildlife(t,dt);updateFishing(t);updatePlace();updateCamera(dt);const night=updateDay(dt,t);audioTick(t,night);
+      composer.render();
+    }
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.45:1.8));});
+    // 调试与验收探针：便于确认地形、船只、路径和真实渲染信息。
+    window.__island={scene,camera,renderer,composer,boat,heightAt,depthAt,setDestination,get path(){return path;},get fishing(){return fishing;},schools,bottles,fishIM};
+    updateCamera(1);composer.render();document.getElementById('loading').classList.add('hide');setTimeout(()=>document.getElementById('loading').remove(),800);toast('欢迎来到海屿','轻点海面出发，靠近闪光漂流瓶会有来信。');animate();
+  </script>
+</body>
+</html>
